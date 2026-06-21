@@ -1,0 +1,29 @@
+{
+  "inner_folds": [
+    {
+      "fold_id": 0,
+      "fit_rows": 138615,
+      "heldout_rows": 34654
+    },
+    {
+      "fold_id": 1,
+      "fit_rows": 138615,
+      "heldout_rows": 34654
+    },
+    {
+      "fold_id": 2,
+      "fit_rows": 138615,
+      "heldout_rows": 34654
+    },
+    {
+      "fold_id": 3,
+      "fit_rows": 138615,
+      "heldout_rows": 34654
+    },
+    {
+      "fold_id": 4,
+      "fit_rows": 138616,
+      "heldout_rows": 34653
+    }
+  ]
+}

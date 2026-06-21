@@ -1,0 +1,45 @@
+{
+  "prepared_rows": "/workspace/baseline/sagephos/outputs/prepared/prepared_rows.parquet",
+  "output_root": "/workspace/outputs/clean_crossfitted_priors/sagephos",
+  "feature_label": "cross_fitted_kinase_substrate_sitewindow_priors",
+  "prediction_unit": "kinase-substrate-site/window",
+  "variant": "loo",
+  "inner_oof": null,
+  "loo": {
+    "train_rows_exclude_self": true
+  },
+  "model": "hgb",
+  "model_params": {
+    "estimator": "HistGradientBoostingClassifier",
+    "learning_rate": 0.05,
+    "max_iter": 100,
+    "max_leaf_nodes": 15,
+    "min_samples_leaf": 20,
+    "l2_regularization": 0.0,
+    "early_stopping": false,
+    "class_weight": "balanced",
+    "random_state": 42
+  },
+  "keys": [
+    {
+      "feature_prefix": "kinase",
+      "column": "kin_id"
+    },
+    {
+      "feature_prefix": "substrate",
+      "column": "sub_id"
+    },
+    {
+      "feature_prefix": "sitewindow_11mer",
+      "column": "11_mer"
+    }
+  ],
+  "excluded": [
+    "embeddings",
+    "AutoGluon",
+    "HPO",
+    "exact kinase-substrate pair identity/frequency"
+  ],
+  "self_exclusion_pass": true,
+  "inner_fold_counts": null
+}

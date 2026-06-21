@@ -1,0 +1,152 @@
+[
+  {
+    "n": 5533,
+    "auroc": 1.0,
+    "auprc": 1.0,
+    "accuracy": 1.0,
+    "balanced_accuracy": 1.0,
+    "f1": 1.0,
+    "mcc": 1.0,
+    "confusion_matrix": [
+      [
+        3689,
+        0
+      ],
+      [
+        0,
+        1844
+      ]
+    ],
+    "tn": 3689,
+    "fp": 0,
+    "fn": 0,
+    "tp": 1844,
+    "model": "logistic_regression",
+    "split": "train"
+  },
+  {
+    "n": 791,
+    "auroc": 0.7677318728077741,
+    "auprc": 0.5455833468524695,
+    "accuracy": 0.7104930467762326,
+    "balanced_accuracy": 0.6948313782991202,
+    "f1": 0.5989492119089317,
+    "mcc": 0.3770546499616011,
+    "confusion_matrix": [
+      [
+        391,
+        136
+      ],
+      [
+        93,
+        171
+      ]
+    ],
+    "tn": 391,
+    "fp": 136,
+    "fn": 93,
+    "tp": 171,
+    "model": "logistic_regression",
+    "split": "valid"
+  },
+  {
+    "n": 1581,
+    "auroc": 0.7618379787490683,
+    "auprc": 0.5718745155013861,
+    "accuracy": 0.7179000632511069,
+    "balanced_accuracy": 0.6935483870967742,
+    "f1": 0.5945454545454546,
+    "mcc": 0.3796099508500048,
+    "confusion_matrix": [
+      [
+        808,
+        246
+      ],
+      [
+        200,
+        327
+      ]
+    ],
+    "tn": 808,
+    "fp": 246,
+    "fn": 200,
+    "tp": 327,
+    "model": "logistic_regression",
+    "split": "test"
+  },
+  {
+    "n": 5533,
+    "auroc": 1.0,
+    "auprc": 1.0,
+    "accuracy": 1.0,
+    "balanced_accuracy": 1.0,
+    "f1": 1.0,
+    "mcc": 1.0,
+    "confusion_matrix": [
+      [
+        3689,
+        0
+      ],
+      [
+        0,
+        1844
+      ]
+    ],
+    "tn": 3689,
+    "fp": 0,
+    "fn": 0,
+    "tp": 1844,
+    "model": "autogluon",
+    "split": "train"
+  },
+  {
+    "n": 791,
+    "auroc": 0.8142645621298373,
+    "auprc": 0.6980972769759358,
+    "accuracy": 0.7661188369152971,
+    "balanced_accuracy": 0.7006605428094992,
+    "f1": 0.5898004434589801,
+    "mcc": 0.44541001395178936,
+    "confusion_matrix": [
+      [
+        473,
+        54
+      ],
+      [
+        131,
+        133
+      ]
+    ],
+    "tn": 473,
+    "fp": 54,
+    "fn": 131,
+    "tp": 133,
+    "model": "autogluon",
+    "split": "valid"
+  },
+  {
+    "n": 1581,
+    "auroc": 0.8266007510918916,
+    "auprc": 0.7031101021479171,
+    "accuracy": 0.7596457938013915,
+    "balanced_accuracy": 0.683111954459203,
+    "f1": 0.5571095571095571,
+    "mcc": 0.4243295760654294,
+    "confusion_matrix": [
+      [
+        962,
+        92
+      ],
+      [
+        288,
+        239
+      ]
+    ],
+    "tn": 962,
+    "fp": 92,
+    "fn": 288,
+    "tp": 239,
+    "model": "autogluon",
+    "split": "test"
+  }
+]

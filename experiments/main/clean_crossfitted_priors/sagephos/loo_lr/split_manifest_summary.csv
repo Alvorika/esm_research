@@ -1,0 +1,4 @@
+split,rows,positives,negatives,prevalence,first_sample_id,last_sample_id
+train,29375,14672,14703,0.4994723404255319,train:0,train:29375
+valid,3672,1840,1832,0.5010893246187363,valid:0,valid:3671
+test,3672,1848,1824,0.5032679738562091,test:0,test:3671

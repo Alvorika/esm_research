@@ -1,0 +1,23 @@
+{
+  "experiment": "MetaESI degree-only clean endpoint-frequency rerun",
+  "created_at_utc": "2026-06-19T07:38:07.010822+00:00",
+  "source_split_file": "/workspace/baseline/mvp/outputs/esm2_mean_autogluon_2026-06-09/split_assignments.csv",
+  "output_dir": "/workspace/baseline/mvp/outputs/metaesi_degree_only_clean",
+  "outer_split": "existing MetaESI row split from split_assignments.csv",
+  "row_mapping": "row_id is assigned from the explicit row order in source split_assignments.csv and saved in split_manifest.csv",
+  "variants": {
+    "leave_one_edge_out": "training rows exclude the current row from endpoint counts and positive counts",
+    "inner_oof": "outer training rows are split into 5 stratified inner folds with seed 42; each inner fold uses endpoint counts from the other inner folds",
+    "valid_test": "valid/test rows use endpoint counts from all outer training rows only"
+  },
+  "smoothing": "(positive_count + 1) / (total_count + 2)",
+  "full_input_frozen_baseline_AUPRC_for_chance_adjustment": 0.714,
+  "models": {
+    "primary": "StandardScaler + LogisticRegression(max_iter=2000, class_weight='balanced')",
+    "sensitivity": "HistGradientBoostingClassifier(max_iter=300, learning_rate=0.05, max_leaf_nodes=31)"
+  },
+  "seed": 42,
+  "no_autogluon_hpo": true,
+  "no_embedding_regeneration": true,
+  "no_label_or_row_changes": true
+}

@@ -1,0 +1,12 @@
+feature_index,feature_name,description,variant
+0,human_total_count,Count of training-subset rows containing protein1 as human endpoint.,inner_oof
+1,human_positive_count,Positive-label count among allowed protein1 training rows.,inner_oof
+2,human_smoothed_positive_rate,(human_positive_count + 1) / (human_total_count + 2).,inner_oof
+3,human_unseen,"1 when protein1 has zero allowed training rows, else 0.",inner_oof
+4,virus_total_count,Count of training-subset rows containing protein2 as virus endpoint.,inner_oof
+5,virus_positive_count,Positive-label count among allowed protein2 training rows.,inner_oof
+6,virus_smoothed_positive_rate,(virus_positive_count + 1) / (virus_total_count + 2).,inner_oof
+7,virus_unseen,"1 when protein2 has zero allowed training rows, else 0.",inner_oof
+8,rate_product,Product of human and virus smoothed positive rates.,inner_oof
+9,rate_absdiff,Absolute difference of human and virus smoothed positive rates.,inner_oof
+10,log1p_count_product,log1p(human_total_count * virus_total_count).,inner_oof

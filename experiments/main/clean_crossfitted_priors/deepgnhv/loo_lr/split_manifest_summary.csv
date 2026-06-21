@@ -1,0 +1,4 @@
+split,n_rows,positives,negatives,prevalence,source,catalog_row_min,catalog_row_max,selection_rule
+train,173269,15752,157517,0.09091066491986449,outer_train_catalog,0,192521,legacy train_test_split remainder
+valid,19253,1750,17503,0.09089492546616111,outer_train_catalog,2,192503,legacy train_test_split heldout
+test,41261,3751,37510,0.09090909090909091,outer_test_catalog,0,41260,original VF1 outer test catalog

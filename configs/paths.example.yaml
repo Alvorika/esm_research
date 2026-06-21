@@ -1,0 +1,4 @@
+WORKSPACE_ROOT: /path/to/workspace
+DATA_ROOT: ${WORKSPACE_ROOT}/data
+EMBEDDING_ROOT: ${WORKSPACE_ROOT}/models
+OUTPUT_ROOT: ./outputs

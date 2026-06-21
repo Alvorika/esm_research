@@ -1,0 +1,12 @@
+feature,type,description
+e3_total_count,endpoint_frequency,E3 endpoint count from clean training statistics
+e3_positive_count,endpoint_frequency,E3 positive count from clean training statistics
+e3_smoothed_positive_rate,endpoint_frequency,(E3 positive_count + 1) / (E3 total_count + 2)
+sub_total_count,endpoint_frequency,substrate endpoint count from clean training statistics
+sub_positive_count,endpoint_frequency,substrate positive count from clean training statistics
+sub_smoothed_positive_rate,endpoint_frequency,(substrate positive_count + 1) / (substrate total_count + 2)
+e3_unseen,endpoint_frequency,1 when E3 total_count is zero in the rows used for that feature
+sub_unseen,endpoint_frequency,1 when substrate total_count is zero in the rows used for that feature
+e3_sub_smoothed_rate_product,interaction,optional interaction: E3 smoothed rate * substrate smoothed rate
+e3_sub_smoothed_rate_absdiff,interaction,optional interaction: absolute difference between smoothed rates
+e3_sub_count_product_log1p,interaction,optional interaction: log1p(E3 count) * log1p(substrate count)

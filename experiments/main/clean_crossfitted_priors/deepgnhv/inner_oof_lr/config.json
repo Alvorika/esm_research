@@ -1,0 +1,65 @@
+{
+  "variant": "inner_oof_lr",
+  "prior_variant": "inner_oof",
+  "model": "lr",
+  "seed": 42,
+  "validation_split": {
+    "method": "train_test_split",
+    "test_size": 0.1,
+    "stratify": true,
+    "random_state": 42
+  },
+  "inner_oof": {
+    "n_splits": 5,
+    "shuffle": true,
+    "random_state": 42
+  },
+  "features": [
+    "human_total_count",
+    "human_positive_count",
+    "human_smoothed_positive_rate",
+    "human_unseen",
+    "virus_total_count",
+    "virus_positive_count",
+    "virus_smoothed_positive_rate",
+    "virus_unseen",
+    "rate_product",
+    "rate_absdiff",
+    "log1p_count_product"
+  ],
+  "model_params": {
+    "memory": null,
+    "steps": [
+      [
+        "standardscaler",
+        "StandardScaler()"
+      ],
+      [
+        "logisticregression",
+        "LogisticRegression(class_weight='balanced', max_iter=2000, random_state=42)"
+      ]
+    ],
+    "transform_input": null,
+    "verbose": false,
+    "standardscaler": "StandardScaler()",
+    "logisticregression": "LogisticRegression(class_weight='balanced', max_iter=2000, random_state=42)",
+    "standardscaler__copy": true,
+    "standardscaler__with_mean": true,
+    "standardscaler__with_std": true,
+    "logisticregression__C": 1.0,
+    "logisticregression__class_weight": "balanced",
+    "logisticregression__dual": false,
+    "logisticregression__fit_intercept": true,
+    "logisticregression__intercept_scaling": 1,
+    "logisticregression__l1_ratio": null,
+    "logisticregression__max_iter": 2000,
+    "logisticregression__multi_class": "deprecated",
+    "logisticregression__n_jobs": null,
+    "logisticregression__penalty": "l2",
+    "logisticregression__random_state": 42,
+    "logisticregression__solver": "lbfgs",
+    "logisticregression__tol": 0.0001,
+    "logisticregression__verbose": 0,
+    "logisticregression__warm_start": false
+  }
+}

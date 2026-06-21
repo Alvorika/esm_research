@@ -1,0 +1,14 @@
+clean_feature_manifest_name,prompt_expected_or_legacy_name,note
+e3_total_count,e3_train_count,"E3 count from allowed training rows; LOO/OOF for train rows, full outer train for valid/test."
+e3_positive_count,e3_train_pos_count,E3 positive count from allowed training rows.
+,e3_train_neg_count,Not stored directly in clean manifest; derivable as e3_total_count - e3_positive_count.
+e3_smoothed_positive_rate,e3_train_pos_rate,"Clean run uses smoothed rate (positive_count + 1) / (total_count + 2), not raw positive_count / total_count."
+sub_total_count,sub_train_count,"Substrate count from allowed training rows; LOO/OOF for train rows, full outer train for valid/test."
+sub_positive_count,sub_train_pos_count,Substrate positive count from allowed training rows.
+,sub_train_neg_count,Not stored directly in clean manifest; derivable as sub_total_count - sub_positive_count.
+sub_smoothed_positive_rate,sub_train_pos_rate,"Clean run uses smoothed rate (positive_count + 1) / (total_count + 2), not raw positive_count / total_count."
+e3_unseen,e3_unseen,Same semantic role.
+sub_unseen,sub_unseen,Same semantic role.
+e3_sub_smoothed_rate_product,e3_sub_pos_rate_product,Interaction uses smoothed rates in clean run.
+e3_sub_smoothed_rate_absdiff,e3_sub_pos_rate_absdiff,Interaction uses smoothed rates in clean run.
+e3_sub_count_product_log1p,e3_sub_count_product_log1p,Same semantic role.

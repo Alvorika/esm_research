@@ -1,0 +1,49 @@
+{
+  "variant": "loo_hgb",
+  "prior_variant": "loo",
+  "model": "hgb",
+  "seed": 42,
+  "validation_split": {
+    "method": "train_test_split",
+    "test_size": 0.1,
+    "stratify": true,
+    "random_state": 42
+  },
+  "inner_oof": null,
+  "features": [
+    "human_total_count",
+    "human_positive_count",
+    "human_smoothed_positive_rate",
+    "human_unseen",
+    "virus_total_count",
+    "virus_positive_count",
+    "virus_smoothed_positive_rate",
+    "virus_unseen",
+    "rate_product",
+    "rate_absdiff",
+    "log1p_count_product"
+  ],
+  "model_params": {
+    "categorical_features": "from_dtype",
+    "class_weight": "balanced",
+    "early_stopping": true,
+    "interaction_cst": null,
+    "l2_regularization": 0.0,
+    "learning_rate": 0.05,
+    "loss": "log_loss",
+    "max_bins": 255,
+    "max_depth": null,
+    "max_features": 1.0,
+    "max_iter": 300,
+    "max_leaf_nodes": 31,
+    "min_samples_leaf": 20,
+    "monotonic_cst": null,
+    "n_iter_no_change": 10,
+    "random_state": 42,
+    "scoring": "loss",
+    "tol": 1e-07,
+    "validation_fraction": 0.1,
+    "verbose": 0,
+    "warm_start": false
+  }
+}

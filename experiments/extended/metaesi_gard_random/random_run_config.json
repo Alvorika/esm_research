@@ -1,0 +1,47 @@
+{
+  "pairs_csv": "/workspace/baseline/mvp/outputs/prepared_dataset_audit/expanded_pairs_1pos_2neg.csv",
+  "counts_csv": "/workspace/baseline/mvp/outputs/gard_selected_pooling_baseline_pdb_v6_pae_v6_required/gard_selected_residue_counts.csv",
+  "gard_pooled_npz": "/workspace/baseline/mvp/outputs/gard_selected_pooling_baseline_pdb_v6_pae_v6_required/pooled_gard_embeddings.npz",
+  "whole_pooled_npz": "/workspace/baseline/mvp/outputs/esm2_mean_autogluon_2026-06-09/pooled_protein_embeddings.npz",
+  "esm_dir": "/workspace/MetaESI/data/human/esm2",
+  "modes": [
+    "random_e3",
+    "random_sub",
+    "random_both"
+  ],
+  "splits": [
+    "row",
+    "E3-cold",
+    "SUB-cold"
+  ],
+  "row_random_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "cold_random_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "n_splits": 5,
+  "n_pairs": 7905,
+  "n_pos": 2635,
+  "n_neg": 5270,
+  "n_proteins": 4361,
+  "seed": 42,
+  "models": [
+    "LogisticRegression",
+    "LightGBM_fixed"
+  ],
+  "pair_feature": "[E3, SUB, abs(E3-SUB), E3*SUB]"
+}
