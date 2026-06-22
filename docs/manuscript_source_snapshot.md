@@ -146,7 +146,7 @@ For each task, training labels were randomly permuted with seed 42 while the fea
 
 ### Metrics and reporting
 
-We report test AUROC and AUPRC. Because AUPRC depends on class prevalence, every task-level interpretation was anchored to the corresponding test positive rate, and values were not compared across tasks as a ranking. Absolute metrics were prioritized over raw control-to-full ratios. Where the source artifacts contained fold- or seed-level variability, these quantities were retained for figures and supplementary tables. No statistical-equivalence conclusion was drawn from similar point estimates or overlapping error bars. A chance-adjusted relative AUPRC may be reported as a supplementary descriptive quantity,
+We report test AUROC and AUPRC. Because AUPRC depends on class prevalence, every task-level interpretation was anchored to the corresponding test positive rate, and values were not compared across tasks as a ranking. Absolute metrics were prioritized over raw control-to-full ratios. Where the source artifacts contained fold- or seed-level variability, these quantities were retained for figures and supplementary tables. No statistical-equivalence conclusion was drawn from similar point estimates or overlapping error bars.
 
 \[
 \frac{\mathrm{AUPRC}_{control}-\pi}{\mathrm{AUPRC}_{full}-\pi},

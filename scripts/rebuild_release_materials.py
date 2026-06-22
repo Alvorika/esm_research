@@ -49,6 +49,7 @@ MID_BLUE = "#5a9bd5"
 DARK_BLUE = "#174a7c"
 PALE_BLUE = "#d8ecfb"
 GRAY = "#5f6b7a"
+PUBLIC_DROP_COLUMNS = ["chance_adjusted_relative_AUPRC"]
 
 FORBIDDEN_PHRASES = [
     "data leakage",
@@ -101,7 +102,53 @@ def read_csv(name: str) -> pd.DataFrame:
     path = CANONICAL / name
     if not path.exists():
         raise FileNotFoundError(f"Missing canonical input: {path}")
-    return pd.read_csv(path)
+    df = pd.read_csv(path)
+    if "source_file" not in df.columns and "internal_source_path" in df.columns:
+        df["source_file"] = df["internal_source_path"].astype(str).str.replace("${WORKSPACE_ROOT}", str(WORKSPACE), regex=False)
+    return df
+
+
+def public_artifact_id(value: object) -> str:
+    text = "" if pd.isna(value) else str(value)
+    if not text:
+        return ""
+    alias = text.replace(str(WORKSPACE), "${WORKSPACE_ROOT}")
+    return "src_" + hashlib.sha1(alias.encode("utf-8")).hexdigest()[:12]
+
+
+def publicize_string(value: object) -> object:
+    if not isinstance(value, str):
+        return value
+    return value.replace(str(WORKSPACE), "${WORKSPACE_ROOT}")
+
+
+def publicize_dataframe(df: pd.DataFrame) -> pd.DataFrame:
+    """Prepare a table for public release without changing metric values.
+
+    Internal provenance paths are retained as workspace-root aliases rather than
+    machine-local absolute paths. The old chance-adjusted AUPRC ratio is omitted
+    from public tables because it was a legacy descriptive ratio and is not used
+    for manuscript claims.
+    """
+    out = df.copy()
+    if "source_file" in out.columns:
+        source_alias = out["source_file"].map(publicize_string)
+        out = out.rename(columns={"source_file": "internal_source_path"})
+        out = out.loc[:, ~out.columns.duplicated()]
+        out["internal_source_path"] = source_alias
+        if "artifact_id" not in out.columns:
+            out["artifact_id"] = source_alias.map(public_artifact_id)
+        if "public_manifest_entry" not in out.columns:
+            out["public_manifest_entry"] = np.where(
+                source_alias.astype(str).str.len() > 0,
+                "repo/manifests/SOURCE_PROVENANCE_MAP_PUBLIC.csv",
+                "",
+            )
+    for col in out.columns:
+        if out[col].dtype == object:
+            out[col] = out[col].map(publicize_string)
+    out = out.drop(columns=[c for c in PUBLIC_DROP_COLUMNS if c in out.columns])
+    return out
 
 
 def clean_prior_results() -> pd.DataFrame:
@@ -372,6 +419,7 @@ def markdown_table(df: pd.DataFrame, max_rows: int | None = None) -> str:
 
 def save_table(df: pd.DataFrame, stem: str, role_dir: Path, caption: str) -> list[Path]:
     role_dir.mkdir(parents=True, exist_ok=True)
+    df = publicize_dataframe(df)
     paths = []
     csv_path = role_dir / f"{stem}.csv"
     md_path = role_dir / f"{stem}.md"
@@ -384,6 +432,50 @@ def save_table(df: pd.DataFrame, stem: str, role_dir: Path, caption: str) -> lis
         tex_path.write_text(f"% LaTeX export failed: {exc}\n", encoding="utf-8")
     paths.extend([csv_path, md_path, tex_path])
     return paths
+
+
+def sanitize_public_release_files() -> None:
+    """Scrub public release tables/source data of local absolute paths.
+
+    This is intentionally limited to CSV/Markdown/TeX release artifacts. It does
+    not modify raw experiment outputs or copied source snapshots under
+    `experiments/`.
+    """
+    roots = [
+        TABLES,
+        FIGURES / "source_data",
+        CANONICAL,
+    ]
+    for root in roots:
+        if not root.exists():
+            continue
+        for path in root.rglob("*"):
+            if path.suffix.lower() == ".csv":
+                try:
+                    df = pd.read_csv(path)
+                except Exception:
+                    continue
+                if "source_file" in df.columns:
+                    df = df.rename(columns={"source_file": "internal_source_path"})
+                    df = df.loc[:, ~df.columns.duplicated()]
+                    if "artifact_id" not in df.columns:
+                        df["artifact_id"] = df["internal_source_path"].map(public_artifact_id)
+                    if "public_manifest_entry" not in df.columns:
+                        df["public_manifest_entry"] = np.where(
+                            df["internal_source_path"].astype(str).str.len() > 0,
+                            "repo/manifests/SOURCE_PROVENANCE_MAP_PUBLIC.csv",
+                            "",
+                        )
+                for col in df.columns:
+                    if df[col].dtype == object:
+                        df[col] = df[col].map(publicize_string)
+                df = df.drop(columns=[c for c in PUBLIC_DROP_COLUMNS if c in df.columns])
+                df.to_csv(path, index=False)
+            elif path.suffix.lower() in {".md", ".tex"}:
+                text = path.read_text(encoding="utf-8")
+                text = text.replace(str(WORKSPACE), "${WORKSPACE_ROOT}")
+                text = text.replace("chance_adjusted_relative_AUPRC", "legacy_chance_adjusted_relative_AUPRC_omitted_from_public_tables")
+                path.write_text(text, encoding="utf-8")
 
 
 def run_git(args: list[str], cwd: Path) -> str:
@@ -1080,27 +1172,26 @@ def write_tables() -> None:
         "figure_data_figS3.csv": data["figureS3_source"],
     }
     for name, df in source_map.items():
-        df.to_csv(FIGURES / "source_data" / name, index=False)
+        publicize_dataframe(df).to_csv(FIGURES / "source_data" / name, index=False)
 
     # Keep packaged canonical tables synchronized with the overlaid source of truth.
     # The original canonical inputs may contain archived rows from earlier audit
     # passes; after this point the packaged canonical files should match the
     # current release tables rather than stale raw assembly inputs.
-    data["complete_control_metrics"][
+    current_public = publicize_dataframe(
+        data["complete_control_metrics"][
         ~data["complete_control_metrics"]["eligibility"].astype(str).str.contains("archive", case=False, na=False)
-    ].to_csv(CANONICAL / "current_main_ready_results.csv", index=False)
+        ]
+    )
+    current_public.to_csv(CANONICAL / "current_main_ready_results.csv", index=False)
     (CANONICAL / "current_main_ready_results.md").write_text(
         "# Current Main-Ready Results\n\n"
-        + markdown_table(
-            data["complete_control_metrics"][
-                ~data["complete_control_metrics"]["eligibility"].astype(str).str.contains("archive", case=False, na=False)
-            ]
-        ),
+        + markdown_table(current_public),
         encoding="utf-8",
     )
-    data["archived_superseded_results"].to_csv(CANONICAL / "archived_superseded_results.csv", index=False)
+    publicize_dataframe(data["archived_superseded_results"]).to_csv(CANONICAL / "archived_superseded_results.csv", index=False)
     for name, df in source_map.items():
-        df.to_csv(CANONICAL / name, index=False)
+        publicize_dataframe(df).to_csv(CANONICAL / name, index=False)
     summary_lines = [
         "# Canonical Audit Summary",
         "",
@@ -1151,6 +1242,7 @@ def write_tables() -> None:
             }
         )
     pd.DataFrame(manifest_rows).to_csv(TABLES / "TABLE_MANIFEST.csv", index=False)
+    sanitize_public_release_files()
 
 
 def display_label(row: pd.Series) -> str:
@@ -1592,7 +1684,7 @@ def write_figures() -> None:
 
         **Figure 2. Component-restricted and train-derived prior controls.** Facets show absolute AUPRC for component-restricted inputs and train-derived prior controls with task prevalence references. MetaESI shows the current full-input rerun reference and the clean inner-OOF LogisticRegression endpoint-prior control; endpoint-only rows come from the earlier endpoint-ablation block and are interpreted separately. DeepGNHV clean endpoint priors are a full-catalog diagnostic and are not a strict ablation against the cache-filtered pLM endpoint block. SAGEPhos priors include kinase, substrate, and exact site-window/11-mer statistics. AUPRC values should be interpreted relative to the task-specific prevalence line and are not intended for cross-task comparison.
 
-        **Figure 3. MetaESI GARD-selected versus count-matched random pooling.** Bars compare GARD-selected frozen ESM2 token pooling with count-matched random token pooling under the selector-control block using fixed LightGBM. Error bars reflect the SD values reported in the source table. The supported conclusion is limited to similar observed performance in this frozen pooling baseline.
+        **Figure 3. MetaESI GARD-selected versus count-matched random pooling.** Bars compare GARD-selected frozen ESM2 token pooling with count-matched random token pooling under the selector-control block using fixed LightGBM. Error bars reflect the SD values reported in the source table. The y-axes are truncated for visual resolution; conclusions are based on point estimates and source-summary variability, not visual bar height. The supported conclusion is limited to similar observed performance in this frozen pooling baseline.
 
         **Figure S1. Endpoint-cold diagnostics.** Bars show source-backed MetaESI single-endpoint cold and DeepGNHV true cold diagnostics. DeepGNHV cold diagnostics use concat_hv, not full4. These are endpoint-novelty diagnostics, not hard-negative or family/homology-aware evidence.
 

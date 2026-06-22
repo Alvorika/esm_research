@@ -29,3 +29,17 @@ The default workflow writes final figures/tables one directory above `repo/`, un
 ## Evidence Boundary
 
 See `docs/CLAIMS_AND_NONCLAIMS.md`, `manifests/CLAIM_EVIDENCE_MATRIX.csv`, and `docs/REPRODUCIBILITY_REPORT.md` before reusing claims.
+
+## License And Reuse
+
+Code is released under the MIT License (`LICENSE`). Generated manuscript tables,
+figure source data, figures, and audit text are intended for reuse with
+attribution under CC BY 4.0 unless a file states otherwise. Third-party datasets,
+pretrained model weights, original model repositories, and external benchmark
+artifacts are not relicensed here; see `USAGE_AND_LICENSE.md` and
+`docs/THIRD_PARTY_NOTICES.md`.
+
+Public tables use `${WORKSPACE_ROOT}` aliases and manifest entries instead of
+machine-local absolute paths. The `experiments/` directory contains provenance
+snapshots, not a promise that every upstream artifact can be rerun from this
+package alone.

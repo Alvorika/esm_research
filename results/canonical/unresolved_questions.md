@@ -8,8 +8,8 @@
 
 ## Superseded or Archived Results
 
-- `metaesi_degree_only_row_LogisticRegression`: AUROC 0.635969776292717, AUPRC 0.4724068892928309 from `/workspace/baseline/mvp/outputs/stage1_clean_completion/metaesi_degree_only/metrics.csv`. Mark as archive/superseded.
-- `metaesi_degree_only_row_HistGradientBoosting_fixed`: AUROC 0.6217724832480583, AUPRC 0.4699055439195805 from `/workspace/baseline/mvp/outputs/stage1_clean_completion/metaesi_degree_only/metrics.csv`. Mark as archive/superseded.
+- `metaesi_degree_only_row_LogisticRegression`: AUROC 0.635969776292717, AUPRC 0.4724068892928309 from `${WORKSPACE_ROOT}/baseline/mvp/outputs/stage1_clean_completion/metaesi_degree_only/metrics.csv`. Mark as archive/superseded.
+- `metaesi_degree_only_row_HistGradientBoosting_fixed`: AUROC 0.6217724832480583, AUPRC 0.4699055439195805 from `${WORKSPACE_ROOT}/baseline/mvp/outputs/stage1_clean_completion/metaesi_degree_only/metrics.csv`. Mark as archive/superseded.
 
 ## Why Old and New MetaESI Degree-Only Results Differ
 

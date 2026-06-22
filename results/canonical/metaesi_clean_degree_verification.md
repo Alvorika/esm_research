@@ -1,9 +1,9 @@
 # MetaESI Clean Degree-Only Verification Note
 
-- Metrics source: `/workspace/baseline/mvp/outputs/metaesi_degree_only_clean/metrics.csv`
-- Config: `/workspace/baseline/mvp/outputs/metaesi_degree_only_clean/config.json`
-- Feature manifest: `/workspace/baseline/mvp/outputs/metaesi_degree_only_clean/feature_manifest.csv`
-- Split manifest: `/workspace/baseline/mvp/outputs/metaesi_degree_only_clean/split_manifest.csv`
+- Metrics source: `${WORKSPACE_ROOT}/baseline/mvp/outputs/metaesi_degree_only_clean/metrics.csv`
+- Config: `${WORKSPACE_ROOT}/baseline/mvp/outputs/metaesi_degree_only_clean/config.json`
+- Feature manifest: `${WORKSPACE_ROOT}/baseline/mvp/outputs/metaesi_degree_only_clean/feature_manifest.csv`
+- Split manifest: `${WORKSPACE_ROOT}/baseline/mvp/outputs/metaesi_degree_only_clean/split_manifest.csv`
 
 Repository-verified points:
 

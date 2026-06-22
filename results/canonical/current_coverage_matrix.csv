@@ -1,23 +1,23 @@
 task,control_or_artifact,coverage_state,recommended_use,evidence_source,notes
-MetaESI,representation-matched full frozen baseline,done,main-text,/workspace/baseline/mvp/outputs/esm_split_feature_ablation/esm_feature_split_summary.csv,row full4 verified
-MetaESI,endpoint-only controls,done,main-text,/workspace/baseline/mvp/outputs/esm_split_feature_ablation/esm_feature_split_summary.csv,"E3-only, SUB-only, E3+SUB verified"
-MetaESI,clean degree/database-prior control,done,main-text,/workspace/baseline/mvp/outputs/metaesi_degree_only_clean/metrics.csv,LOO and inner-OOF self-label-excluding variants verified
-MetaESI,older degree-only protocol,done,archive/superseded,/workspace/baseline/mvp/outputs/stage1_clean_completion/metaesi_degree_only/metrics.csv,superseded by clean rerun
-MetaESI,selector/random-region control,done,main-text,/workspace/baseline/mvp/outputs/random_count_matched_pooling_multiseed_pdb_v6_pae_v6_required/random_vs_gard_summary.csv,GARD vs count-matched random row LightGBM
-MetaESI,single-endpoint cold diagnostics,partial,supplement,/workspace/baseline/mvp/outputs/esm_split_feature_ablation/esm_feature_split_summary.csv,available but not hard-negative or family-aware
+MetaESI,representation-matched full frozen baseline,done,main-text,${WORKSPACE_ROOT}/baseline/mvp/outputs/esm_split_feature_ablation/esm_feature_split_summary.csv,row full4 verified
+MetaESI,endpoint-only controls,done,main-text,${WORKSPACE_ROOT}/baseline/mvp/outputs/esm_split_feature_ablation/esm_feature_split_summary.csv,"E3-only, SUB-only, E3+SUB verified"
+MetaESI,clean degree/database-prior control,done,main-text,${WORKSPACE_ROOT}/baseline/mvp/outputs/metaesi_degree_only_clean/metrics.csv,LOO and inner-OOF self-label-excluding variants verified
+MetaESI,older degree-only protocol,done,archive/superseded,${WORKSPACE_ROOT}/baseline/mvp/outputs/stage1_clean_completion/metaesi_degree_only/metrics.csv,superseded by clean rerun
+MetaESI,selector/random-region control,done,main-text,${WORKSPACE_ROOT}/baseline/mvp/outputs/random_count_matched_pooling_multiseed_pdb_v6_pae_v6_required/random_vs_gard_summary.csv,GARD vs count-matched random row LightGBM
+MetaESI,single-endpoint cold diagnostics,partial,supplement,${WORKSPACE_ROOT}/baseline/mvp/outputs/esm_split_feature_ablation/esm_feature_split_summary.csv,available but not hard-negative or family-aware
 MetaESI,hard/matched negatives,todo,missing,,not established in current repository artifacts
 MetaESI,family/homology-aware split,todo,missing,,not established in current repository artifacts
-DeepGNHV,representation-matched full frozen baseline,done,main-text,/workspace/baseline/deepgnhv/tasks/full4_autogluon/runs/vf1_full4_autogluon_prott5_mean_gbm_hpo/results_tables/vf1_full4_autogluon_metrics.csv,ProtT5 full4 official VF1
-DeepGNHV,endpoint/concat controls,done,main-text,/workspace/data/deepgnhv/baseline/endpoint_ablation_autogluon/runs/vf1_endpoint_ablation/results_tables/vf1_endpoint_ablation_autogluon_metrics.csv,"human-only, virus-only, concat_hv"
-DeepGNHV,degree/database-prior control,done,main-text,/workspace/data/deepgnhv/baseline/endpoint_ablation_autogluon/runs/vf1_endpoint_ablation/results_tables/vf1_endpoint_ablation_autogluon_metrics.csv,degree_only official VF1
-DeepGNHV,cold endpoint diagnostics,done,supplement,/workspace/data/deepgnhv/baseline/endpoint_controls/runs/vf1_true_cold_autogluon/results_tables/vf1_true_cold_autogluon_metrics.csv,concat_hv true endpoint cold; not full4
+DeepGNHV,representation-matched full frozen baseline,done,main-text,${WORKSPACE_ROOT}/baseline/deepgnhv/tasks/full4_autogluon/runs/vf1_full4_autogluon_prott5_mean_gbm_hpo/results_tables/vf1_full4_autogluon_metrics.csv,ProtT5 full4 official VF1
+DeepGNHV,endpoint/concat controls,done,main-text,${WORKSPACE_ROOT}/data/deepgnhv/baseline/endpoint_ablation_autogluon/runs/vf1_endpoint_ablation/results_tables/vf1_endpoint_ablation_autogluon_metrics.csv,"human-only, virus-only, concat_hv"
+DeepGNHV,degree/database-prior control,done,main-text,${WORKSPACE_ROOT}/data/deepgnhv/baseline/endpoint_ablation_autogluon/runs/vf1_endpoint_ablation/results_tables/vf1_endpoint_ablation_autogluon_metrics.csv,degree_only official VF1
+DeepGNHV,cold endpoint diagnostics,done,supplement,${WORKSPACE_ROOT}/data/deepgnhv/baseline/endpoint_controls/runs/vf1_true_cold_autogluon/results_tables/vf1_true_cold_autogluon_metrics.csv,concat_hv true endpoint cold; not full4
 DeepGNHV,hard/matched negatives,todo,missing,,not established in current repository artifacts
 DeepGNHV,family/homology-aware split,todo,missing,,not established in current repository artifacts
-SAGEPhos,representation-matched combined frozen baseline,done,main-text,/workspace/baseline/sagephos/round2_controls/outputs/controls_light/combined_results_test.csv,B6_combined
-SAGEPhos,site/window endpoint controls,done,main-text,/workspace/baseline/sagephos/round2_controls/outputs/controls_light/combined_results_test.csv,"site-only, kinase-only, substrate-only"
-SAGEPhos,degree/database-prior control,done,main-text,/workspace/baseline/sagephos/round2_controls/outputs/controls_light/combined_results_test.csv,degree_train_priors
-SAGEPhos,local motif controls,done,main-text,/workspace/baseline/sagephos/round2_controls/outputs/controls_light/combined_results_test.csv,"onehot, AA property, kmer composition"
+SAGEPhos,representation-matched combined frozen baseline,done,main-text,${WORKSPACE_ROOT}/baseline/sagephos/round2_controls/outputs/controls_light/combined_results_test.csv,B6_combined
+SAGEPhos,site/window endpoint controls,done,main-text,${WORKSPACE_ROOT}/baseline/sagephos/round2_controls/outputs/controls_light/combined_results_test.csv,"site-only, kinase-only, substrate-only"
+SAGEPhos,degree/database-prior control,done,main-text,${WORKSPACE_ROOT}/baseline/sagephos/round2_controls/outputs/controls_light/combined_results_test.csv,degree_train_priors
+SAGEPhos,local motif controls,done,main-text,${WORKSPACE_ROOT}/baseline/sagephos/round2_controls/outputs/controls_light/combined_results_test.csv,"onehot, AA property, kmer composition"
 SAGEPhos,kinase/substrate/site cold,todo,missing,,not established in current repository artifacts
 SAGEPhos,family/homology-aware split,todo,missing,,not established in current repository artifacts
 SAGEPhos,hard/matched negatives,todo,missing,,not established in current repository artifacts
-All,label-shuffle sanity controls,done,diagnostic-only,/workspace/baseline/stage1_preprint_controls/label_shuffle_controls/metrics.csv,AUROC near 0.5 and AUPRC near prevalence; sanity only
+All,label-shuffle sanity controls,done,diagnostic-only,${WORKSPACE_ROOT}/baseline/stage1_preprint_controls/label_shuffle_controls/metrics.csv,AUROC near 0.5 and AUPRC near prevalence; sanity only
