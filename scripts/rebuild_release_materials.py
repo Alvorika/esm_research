@@ -346,6 +346,7 @@ def apply_clean_prior_overlay(main: pd.DataFrame, fig2: pd.DataFrame) -> tuple[p
         "metaesi_row_E3-only_WeightedEnsemble_L2",
         "metaesi_row_SUB-only_WeightedEnsemble_L2",
         "metaesi_clean_degree_inner_oof_LogisticRegression",
+        "prott5_mean:full4:autogluon",
         "prott5_mean:concat_hv:autogluon",
         "prott5_mean:human_only:autogluon",
         "prott5_mean:virus_only:autogluon",
@@ -363,6 +364,103 @@ def apply_clean_prior_overlay(main: pd.DataFrame, fig2: pd.DataFrame) -> tuple[p
     source["control_label"] = source.apply(display_label, axis=1)
     source = source.sort_values("experiment_id", key=lambda s: s.map(order)).reset_index(drop=True)
     return main, source
+
+
+def extract_metric_sd(seed_or_fold: object, metric: str) -> float:
+    if not isinstance(seed_or_fold, str):
+        return np.nan
+    key = "auroc_sd" if metric.upper() == "AUROC" else "auprc_sd"
+    m = re.search(rf"{key}=([0-9.eE+-]+)", seed_or_fold)
+    return float(m.group(1)) if m else np.nan
+
+
+def add_variability_columns(df: pd.DataFrame) -> pd.DataFrame:
+    """Add source-backed SD columns used for error bars.
+
+    Only rows with explicit source-summary SD values receive error bars. Single
+    reruns and HPO summaries remain NaN rather than borrowing variance from a
+    different protocol.
+    """
+    out = df.copy()
+    out["AUROC_SD"] = out.get("seed_or_fold", pd.Series(index=out.index, dtype=object)).map(lambda x: extract_metric_sd(x, "AUROC"))
+    out["AUPRC_SD"] = out.get("seed_or_fold", pd.Series(index=out.index, dtype=object)).map(lambda x: extract_metric_sd(x, "AUPRC"))
+    out["variance_n"] = np.nan
+    if "seed_or_fold" in out.columns:
+        out["variance_n"] = out["seed_or_fold"].astype(str).str.extract(r"n_folds=([0-9]+)")[0].astype(float)
+    out["variance_source_status"] = np.where(
+        out["AUROC_SD"].notna() | out["AUPRC_SD"].notna(),
+        "source_summary_sd",
+        "not_available_for_this_result",
+    )
+    out["variance_note"] = np.where(
+        out["variance_source_status"].eq("source_summary_sd"),
+        "Error bars use source-reported standard deviation across fold-level evaluations.",
+        "No source-backed fold/seed variance was found for this exact displayed result; no error bar is plotted.",
+    )
+    return out
+
+
+def build_figure_raw_replicate_tables(fig1: pd.DataFrame, fig2: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Build raw replicate/source-status tables for Figure 1 and Figure 2."""
+    meta_fold_path = WORKSPACE / "baseline/mvp/outputs/esm_split_feature_ablation/esm_feature_split_per_fold_metrics.csv"
+    raw_rows: list[dict[str, object]] = []
+    if meta_fold_path.exists():
+        fold_df = pd.read_csv(meta_fold_path)
+        fold_df = fold_df[(fold_df["split"].eq("row")) & (fold_df["model"].eq("WeightedEnsemble_L2"))].copy()
+        meta_map = {
+            "mvp_full4": "metaesi_legacy_row_mvp_full4_WeightedEnsemble_L2",
+            "E3+SUB": "metaesi_row_E3+SUB_WeightedEnsemble_L2",
+            "E3-only": "metaesi_row_E3-only_WeightedEnsemble_L2",
+            "SUB-only": "metaesi_row_SUB-only_WeightedEnsemble_L2",
+        }
+        for _, r in fold_df.iterrows():
+            raw_rows.append(
+                {
+                    "task": "MetaESI",
+                    "experiment_id": meta_map.get(str(r["feature_set"]), f"metaesi_row_{r['feature_set']}_WeightedEnsemble_L2"),
+                    "feature_set": r["feature_set"],
+                    "classifier_or_head": r["model"],
+                    "replicate_type": "outer_fold",
+                    "replicate_id": int(r["fold"]),
+                    "AUROC": r["auroc"],
+                    "AUPRC": r["auprc"],
+                    "source_file": str(meta_fold_path),
+                    "notes": "Raw fold-level metrics from the MetaESI ESM feature-ablation block.",
+                }
+            )
+    raw_all = publicize_dataframe(pd.DataFrame(raw_rows))
+
+    def table_for(fig_df: pd.DataFrame, figure: str) -> pd.DataFrame:
+        rows: list[pd.DataFrame] = []
+        for _, r in fig_df.iterrows():
+            exp = str(r["experiment_id"])
+            matched = raw_all[raw_all["experiment_id"].astype(str).eq(exp)].copy() if not raw_all.empty else pd.DataFrame()
+            if not matched.empty:
+                matched.insert(0, "figure", figure)
+                rows.append(matched)
+            else:
+                rows.append(
+                    pd.DataFrame(
+                        [
+                            {
+                                "figure": figure,
+                                "task": r.get("task"),
+                                "experiment_id": exp,
+                                "feature_set": r.get("feature_set"),
+                                "classifier_or_head": r.get("classifier_or_head"),
+                                "replicate_type": "not_available",
+                                "replicate_id": "",
+                                "AUROC": "",
+                                "AUPRC": "",
+                                "internal_source_path": r.get("internal_source_path", r.get("source_file", "")),
+                                "notes": "No source-backed 5-fold/seed-level raw metrics were found for this exact displayed result.",
+                            }
+                        ]
+                    )
+                )
+        return pd.concat(rows, ignore_index=True, sort=False) if rows else pd.DataFrame()
+
+    return table_for(fig1, "Figure 1"), table_for(fig2, "Figure 2")
 
 
 def repair_canonical_inputs() -> None:
@@ -693,9 +791,7 @@ def make_table_data() -> dict[str, pd.DataFrame]:
             ),
         ),
     )
-    selected_fig1_main = selected_fig1[
-        ~((selected_fig1["task"] == "DeepGNHV") & (selected_fig1["feature_set"] == "full4"))
-    ].copy()
+    selected_fig1_main = add_variability_columns(selected_fig1.copy())
 
     table1_rows = [
         {
@@ -879,6 +975,9 @@ def make_table_data() -> dict[str, pd.DataFrame]:
             sort=False,
         )
 
+    fig2 = add_variability_columns(fig2)
+    fig1_raw, fig2_raw = build_figure_raw_replicate_tables(selected_fig1_main, fig2)
+
     result = {
         "table1_case_study_overview": pd.DataFrame(table1_rows),
         "main_result_table": main_result,
@@ -886,6 +985,8 @@ def make_table_data() -> dict[str, pd.DataFrame]:
         "figure1_source": selected_fig1_main,
         "figure1_complete_source": selected_fig1,
         "figure2_source": fig2,
+        "figure1_raw_source": fig1_raw,
+        "figure2_raw_source": fig2_raw,
         "figure3_source": fig3,
         "figureS1_source": figs1,
         "figureS2_source": figs2,
@@ -1165,7 +1266,9 @@ def write_tables() -> None:
     source_map = {
         "figure_data_fig1.csv": data["figure1_source"],
         "figure_data_fig1_complete.csv": data["figure1_complete_source"],
+        "figure_data_fig1_raw.csv": data["figure1_raw_source"],
         "figure_data_fig2.csv": data["figure2_source"],
+        "figure_data_fig2_raw.csv": data["figure2_raw_source"],
         "figure_data_fig3.csv": data["figure3_source"],
         "figure_data_figS1.csv": data["figureS1_source"],
         "figure_data_figS2.csv": data["figureS2_source"],
@@ -1251,6 +1354,7 @@ def display_label(row: pd.Series) -> str:
     mapping = {
         "mvp_full4": "MetaESI full4",
         "mvp_full4_latest": "MetaESI full4 current",
+        "full4": "DeepGNHV full4",
         "concat_hv": "DeepGNHV concat_hv",
         "B6_combined": "SAGEPhos B6",
         "E3-only": "E3-only",
@@ -1418,7 +1522,8 @@ def plot_metric_pair(df: pd.DataFrame, labels: list[str], title: str) -> plt.Fig
     for ax, metric in zip(axes, ["AUROC", "AUPRC"]):
         values = df[metric].astype(float).to_numpy()
         colors = [palette[i % len(palette)] for i in range(len(values))]
-        ax.bar(np.arange(len(values)), values, color=colors, edgecolor="white", linewidth=0.8)
+        x = np.arange(len(values))
+        ax.bar(x, values, color=colors, edgecolor="white", linewidth=0.8)
         ax.set_xticks(np.arange(len(values)))
         ax.set_xticklabels(labels, rotation=30, ha="right", fontsize=8)
         ax.set_ylim(0, 1.02)
@@ -1445,6 +1550,7 @@ def short_fig2_label(row: pd.Series) -> str:
     mapping = {
         "mvp_full4": "Frozen\nfull input",
         "mvp_full4_latest": "Frozen\nfull input",
+        "full4": "Full4\ninput",
         "E3-only": "E3-only",
         "SUB-only": "Substrate\nonly",
         "clean_degree_only_inner_oof": "Endpoint\npriors",
@@ -1465,7 +1571,7 @@ def short_fig2_label(row: pd.Series) -> str:
 def fig2_control_class(row: pd.Series) -> str:
     feature = str(row.get("feature_set", ""))
     experiment_id = str(row.get("experiment_id", ""))
-    if feature in {"mvp_full4", "mvp_full4_latest", "B6_combined", "concat_hv"}:
+    if feature in {"mvp_full4", "mvp_full4_latest", "B6_combined", "full4", "concat_hv"}:
         return "Frozen combined input"
     if any(token in feature for token in ["clean_degree", "endpoint_priors", "sitewindow_priors"]):
         return "Train-derived priors"
@@ -1680,9 +1786,9 @@ def write_figures() -> None:
         """
         # Figure Captions
 
-        **Figure 1. Full-input frozen pLM-derived references.** Bars show AUROC and AUPRC for the selected full-input frozen-representation reference in each case study. MetaESI uses the current saved ESM2 full4 row-split rerun; DeepGNHV uses the strongest two-endpoint concat_hv reference, with ProtT5 full4 retained in complete tables; SAGEPhos uses B6 combined/site-conditioned features. This figure supports that strong benchmark performance is observed under the evaluated splits, not a cross-task ranking.
+        **Figure 1. Full-input frozen pLM-derived references.** Bars show source-backed AUROC and AUPRC point estimates for full-input frozen-representation references. Replicate availability and any source-backed SD values are reported in the source-data tables rather than encoded as mixed-protocol error bars. MetaESI uses the current saved ESM2 full4 row-split rerun; DeepGNHV shows both the pre-specified ProtT5 full4 reference and the two-endpoint concat_hv reference; SAGEPhos uses B6 combined/site-conditioned features. This figure supports that strong benchmark performance is observed under the evaluated splits, not a cross-task ranking.
 
-        **Figure 2. Component-restricted and train-derived prior controls.** Facets show absolute AUPRC for component-restricted inputs and train-derived prior controls with task prevalence references. MetaESI shows the current full-input rerun reference and the clean inner-OOF LogisticRegression endpoint-prior control; endpoint-only rows come from the earlier endpoint-ablation block and are interpreted separately. DeepGNHV clean endpoint priors are a full-catalog diagnostic and are not a strict ablation against the cache-filtered pLM endpoint block. SAGEPhos priors include kinase, substrate, and exact site-window/11-mer statistics. AUPRC values should be interpreted relative to the task-specific prevalence line and are not intended for cross-task comparison.
+        **Figure 2. Component-restricted and train-derived prior controls.** Facets show absolute AUPRC point estimates for component-restricted inputs and train-derived prior controls with task prevalence references. Replicate availability and any source-backed SD values are reported in the source-data tables rather than encoded as mixed-protocol error bars. MetaESI shows the current full-input rerun reference and the clean inner-OOF LogisticRegression endpoint-prior control; endpoint-only rows come from the earlier endpoint-ablation block and are interpreted separately. DeepGNHV shows both full4 and concat_hv frozen-input references, while clean endpoint priors are a full-catalog diagnostic and are not a strict ablation against the cache-filtered pLM endpoint block. SAGEPhos priors include kinase, substrate, and exact site-window/11-mer statistics. AUPRC values should be interpreted relative to the task-specific prevalence line and are not intended for cross-task comparison.
 
         **Figure 3. MetaESI GARD-selected versus count-matched random pooling.** Bars compare GARD-selected frozen ESM2 token pooling with count-matched random token pooling under the selector-control block using fixed LightGBM. Error bars reflect the SD values reported in the source table. The y-axes are truncated for visual resolution; conclusions are based on point estimates and source-summary variability, not visual bar height. The supported conclusion is limited to similar observed performance in this frozen pooling baseline.
 
@@ -1717,6 +1823,22 @@ def write_figures() -> None:
             }
         )
     pd.DataFrame(manifest).to_csv(FIGURES / "FIGURE_MANIFEST.csv", index=False)
+    # Keep the repository-local article mirror synchronized with the canonical
+    # manuscript directory. Some review workflows open figures from
+    # `repo/article/figures/...`, so stale mirrors are easy to mistake for the
+    # current release figures.
+    mirror_root = REPO / "article" / "figures"
+    for path in outputs:
+        rel = path.relative_to(FIGURES)
+        dst = mirror_root / rel
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(path, dst)
+    for path in (FIGURES / "source_data").glob("*.csv"):
+        dst = mirror_root / "source_data" / path.name
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(path, dst)
+    shutil.copy2(FIGURES / "FIGURE_CAPTIONS.md", mirror_root / "FIGURE_CAPTIONS.md")
+    shutil.copy2(FIGURES / "FIGURE_MANIFEST.csv", mirror_root / "FIGURE_MANIFEST.csv")
 
 
 def validate_results() -> dict[str, object]:
@@ -1889,7 +2011,7 @@ def write_docs(source_map: pd.DataFrame | None = None) -> None:
     )
     (REPO / "docs" / "MANUSCRIPT_MISMATCHES_AND_PROPOSED_PATCHES.md").write_text(
         "# Manuscript Mismatches And Proposed Patches\n\n"
-        "No source-backed numeric contradiction was found against the canonical final-audit tables during this pass. Human review should still verify final prose uses the current MetaESI full-input rerun (`metaesi_row_full4_autogluon_20260609_rerun`), the Figure 1 selection rule (`DeepGNHV concat_hv` as selected full-input reference), and does not describe raw AUPRC ratios as recovered signal.\n",
+        "No source-backed numeric contradiction was found against the canonical final-audit tables during this pass. Human review should still verify final prose uses the current MetaESI full-input rerun (`metaesi_row_full4_autogluon_20260609_rerun`), describes Figure 1 as full-input frozen references rather than a single strongest-baseline selection, and does not describe raw AUPRC ratios as recovered signal.\n",
         encoding="utf-8",
     )
 
@@ -1925,7 +2047,7 @@ def write_docs(source_map: pd.DataFrame | None = None) -> None:
         "# Conflict Log\n\n"
         "- No filename collision was allowed to overwrite source snapshots silently; copied files are namespaced by task/experiment.\n"
         "- The older MetaESI degree-only/result-planning artifacts are classified as archive/superseded or protocol-mismatched, not selected for final figures.\n"
-        "- DeepGNHV Figure 1 uses `concat_hv` by explicit selection rule; ProtT5 full4 remains in complete tables.\n"
+        "- DeepGNHV Figure 1 includes both `full4` and `concat_hv` full-input frozen references.\n"
         "- DeepGNHV cold diagnostics are labeled concat_hv endpoint-cold diagnostics, not full4 and not hard-negative results.\n"
         "- DeepGNHV clean prior diagnostics use original VF1 catalog rows and should not be directly subtracted from cache-filtered pLM rows as an architecture contribution.\n"
         "- SAGEPhos clean prior diagnostics include exact 11-mer/site-window statistics and are labeled as kinase/substrate/site-window priors.\n",
@@ -2183,7 +2305,7 @@ Selected manuscript: `{ROOT / 'final_manuscript_v0.md'}`. Snapshot: `repo/docs/m
 - MetaESI current full4 row ESM2 AutoGluon rerun: AUROC 0.826601 / AUPRC 0.703110. The older five-fold feature-ablation full4 row is retained only as archived/provenance context.
 - MetaESI clean degree-only block: primary inner-OOF LogisticRegression AUROC 0.845518 / AUPRC 0.676335; training-row degree features exclude self-label information.
 - MetaESI selector-control block: GARD-selected pooling AUROC 0.8189 / AUPRC 0.682541 and count-matched random controls with similar observed row-split performance under fixed LightGBM.
-- DeepGNHV block: concat_hv AUROC 0.921569 / AUPRC 0.708283 is the selected full-input Figure 1 reference; ProtT5 full4 remains in complete tables.
+- DeepGNHV block: Figure 1 includes both ProtT5 full4 AUROC 0.913053 / AUPRC 0.689641 and concat_hv AUROC 0.921569 / AUPRC 0.708283 as full-input frozen references.
 - SAGEPhos block: B6 combined/site-conditioned baseline AUROC 0.896406 / AUPRC 0.892856; prediction unit is kinase-substrate-site/window.
 
 ## 5. Figures And Tables Generated
@@ -2230,7 +2352,7 @@ The Makefile defaults to `uv run python`. If dependencies are already installed 
 
     (ROOT / "DECISIONS_REQUIRED.md").write_text(
         "# Decisions Required\n\n"
-        "1. Decide whether Figure 1 caption should emphasize `selected full-input reference` or `strongest two-endpoint reference` for DeepGNHV; do not call it a universal strongest baseline unless the selection rule is explicit.\n"
+        "1. Verify Figure 1 caption describes DeepGNHV as showing both full4 and concat_hv frozen-input references, not a universal strongest-baseline selection.\n"
         "2. Decide whether transfer diagnostics stay entirely in extended materials or receive a short supplementary note.\n"
         "3. Choose the public license for this audit package before external deposition; no third-party model repository, model weight, raw dataset, or predictor directory is vendored here.\n"
         "4. Confirm whether optional coverage schematic should remain audit-only rather than main empirical figure.\n",

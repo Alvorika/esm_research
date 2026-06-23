@@ -155,12 +155,6 @@ For each task, training labels were randomly permuted with seed 42 while the fea
 
 We report test AUROC and AUPRC. Because AUPRC depends on class prevalence, task-level interpretation was anchored to the corresponding test positive rate, and metrics were not compared across tasks as a ranking. Absolute metrics were prioritized over raw control-to-full ratios. Where source artifacts contained fold- or seed-level variability, the corresponding summary statistics were retained for figures and supplementary tables. No statistical-equivalence conclusion was drawn from similar point estimates or overlapping error bars.
 
-\[
-\frac{\mathrm{AUPRC}_{control}-\pi}{\mathrm{AUPRC}_{full}-\pi},
-\]
-
-where \(\pi\) is test prevalence; it is not interpreted as a fraction of biological signal or an additive attribution.
-
 ### Provenance and reproducibility
 
 Each manuscript result was linked to a repository-verified source file. The clean MetaESI endpoint-prior experiment includes metrics, configuration, feature and split manifests, provenance notes, validation and test predictions, and per-model/per-variant metric files. Equivalent source indices were assembled for the full-input, endpoint, degree-prior, selector-control, cold-split, and label-shuffle blocks. Older MetaESI degree-only results from a superseded protocol were archived and excluded from the manuscript’s primary evidence. Figure source tables were generated directly from the synchronized audited result table.
