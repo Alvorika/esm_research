@@ -172,3 +172,17 @@ Each manuscript result was linked to a repository-verified source file. The clea
 ## Data and Code Availability
 
 Code, configuration files, feature manifests, split manifests, validation/test predictions, synchronized result tables, figure source tables, and the provenance index are available at [esm_research](https://github.com/alvorika/esm_research). Benchmark data remain subject to the access conditions and licenses of the corresponding source projects. Derived split identifiers and processed features are shared where those conditions permit. Exact source identifiers and provenance records for reported results are documented in the accompanying repository.
+
+## Declarations
+
+### Author Contributions
+[Your Name] conceived the study, designed the analysis framework, performed data curation and formal analysis, developed and audited the computational workflows, generated the figures and tables, and wrote the manuscript.
+
+### Funding
+This work received no specific funding.
+
+### Competing Interests
+The author declares no competing interests.
+
+### Ethics Statement
+This study involved secondary computational analysis of publicly available benchmark resources. No new human participant data, animal experiments, or clinical samples were generated.
