@@ -1,0 +1,9 @@
+\begin{tabular}{llllllll}
+\toprule
+task & split & test_prevalence & prediction_unit & full_input_reference & downstream_learner & train_valid_test & main_controls \\
+\midrule
+MetaESI & saved row train/valid/test split & 0.333 & E3-substrate pair row & ESM2 whole-protein full-input reference, current rerun & AutoGluon & 5533 / 791 / 1581 & E3-only, substrate-only, clean endpoint priors, GARD/random selector control \\
+DeepGNHV & official VF1 row/pair split & 0.091 & human-virus PPI pair row & ProtT5 two-endpoint concatenation reference & AutoGluon WeightedEnsemble_L2 & 170174 / 18909 / 40533 for endpoint block & human-only, virus-only, clean full-catalog endpoint priors as supplement/diagnostic; cold diagnostics in supplement \\
+SAGEPhos & provided test split & 0.503 & kinase-substrate-site/window row & combined site-conditioned frozen baseline & AutoGluon WeightedEnsemble_L2 & 29375 / 3672 / 3672 & site-only, kinase-only, substrate-only, clean kinase/substrate/site-window priors, local motif controls \\
+\bottomrule
+\end{tabular}
