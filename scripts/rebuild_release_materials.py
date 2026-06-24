@@ -151,6 +151,139 @@ def publicize_dataframe(df: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
+def readable_result_label(row: pd.Series) -> str:
+    feature = str(row.get("feature_set", row.get("selector_mode", "")))
+    experiment = str(row.get("experiment_id", ""))
+    classifier = str(row.get("classifier_or_head", row.get("classifier", "")))
+    split = str(row.get("split_name", row.get("split", "")))
+    labels = {
+        "mvp_full4": "full input",
+        "mvp_full4_latest": "full input",
+        "mvp_full4_label_shuffle": "full input label-shuffle",
+        "E3+SUB": "E3+substrate concat",
+        "E3-only": "E3-only",
+        "SUB-only": "substrate-only",
+        "GARD_selected": "GARD-selected",
+        "random_both": "random both endpoints",
+        "random_e3": "random E3 endpoint",
+        "random_sub": "random substrate endpoint",
+        "full4": "full input",
+        "concat_hv": "two-endpoint concat",
+        "human_only": "human-only",
+        "virus_only": "virus-only",
+        "prott5_full4_label_shuffle": "full input label-shuffle",
+        "B1_site_only": "site/window-only",
+        "B2_kinase_only": "kinase-only",
+        "B3_full_substrate_only": "substrate-only",
+        "B6_combined": "combined input",
+        "B6_combined_label_shuffle": "combined input label-shuffle",
+        "site_onehot_11mer": "11-residue window",
+        "site_aa_property": "site amino-acid properties",
+        "site_kmer_composition": "site k-mer composition",
+        "degree_train_priors": "legacy train priors",
+        "degree_only": "legacy endpoint priors",
+        "clean_degree_only_inner_oof": "endpoint priors, inner OOF",
+        "clean_degree_only_leave_one_edge_out": "endpoint priors, leave-one-edge-out",
+        "clean_human_virus_endpoint_priors_inner_oof": "human/virus endpoint priors, inner OOF",
+        "clean_human_virus_endpoint_priors_loo": "human/virus endpoint priors, leave-one-row-out",
+        "clean_kinase_substrate_sitewindow_priors_inner_oof": "kinase/substrate/site-window priors, inner OOF",
+        "clean_kinase_substrate_sitewindow_priors_loo": "kinase/substrate/site-window priors, leave-one-row-out",
+    }
+    label = labels.get(feature, "")
+    if not label and experiment:
+        if "clean_degree" in experiment:
+            label = "endpoint priors"
+        elif "clean_endpoint_priors" in experiment:
+            label = "human/virus endpoint priors"
+        elif "clean_sitewindow_priors" in experiment:
+            label = "kinase/substrate/site-window priors"
+        elif "label_shuffle" in experiment:
+            label = "label-shuffle sanity control"
+        elif "cold_human" in experiment:
+            label = "cold-human two-endpoint concat"
+        elif "cold_virus" in experiment:
+            label = "cold-virus two-endpoint concat"
+        elif "cold_both" in experiment:
+            label = "cold-both two-endpoint concat"
+    if not label:
+        label = str(row.get("control_type", feature or experiment or "result"))
+    if "HistGradientBoosting" in classifier or "HGB" in classifier:
+        label = f"{label}, fixed HGB"
+    elif "LogisticRegression" in classifier and any(k in label for k in ["prior", "endpoint"]):
+        label = f"{label}, LR"
+    if split and split not in {"nan", ""} and split in {"E3-cold", "SUB-cold", "cold_human", "cold_virus", "cold_both"}:
+        label = f"{label} ({split})"
+    return label
+
+
+def table_for_reading(df: pd.DataFrame, role_dir: Path) -> pd.DataFrame:
+    """Create human-readable Markdown/LaTeX tables while keeping CSVs complete."""
+    out = df.copy()
+    if role_dir.name == "audit":
+        return out
+    if any(c in out.columns for c in ["experiment_id", "feature_set", "control_type"]) and "result_label" not in out.columns:
+        out.insert(0, "result_label", out.apply(readable_result_label, axis=1))
+    if "selector_mode" in out.columns:
+        out["selector_mode"] = out["selector_mode"].map(
+            {
+                "GARD_selected": "GARD-selected",
+                "random_both": "random both endpoints",
+                "random_e3": "random E3 endpoint",
+                "random_sub": "random substrate endpoint",
+            }
+        ).fillna(out["selector_mode"])
+    drop = [
+        "evidence_block",
+        "experiment_id",
+        "feature_set",
+        "representation",
+        "seed",
+        "internal_source_path",
+        "source_file",
+        "source_path",
+        "public_path_alias",
+        "command",
+        "notes",
+        "recommended_plot_role",
+        "public_manifest_entry",
+    ]
+    out = out.drop(columns=[c for c in drop if c in out.columns])
+    preferred = [
+        "task",
+        "result_label",
+        "control_type",
+        "classifier_or_head",
+        "classifier",
+        "split_name",
+        "split",
+        "split_unit",
+        "train_n",
+        "valid_n",
+        "test_n",
+        "positive_rate_test",
+        "test_prevalence",
+        "AUROC",
+        "auroc_mean",
+        "AUROC_SD",
+        "auroc_sd",
+        "AUPRC",
+        "auprc_mean",
+        "AUPRC_SD",
+        "auprc_sd",
+        "Accuracy",
+        "Balanced_Accuracy",
+        "F1",
+        "MCC",
+        "random_seed_count",
+        "run_count",
+        "eligibility",
+        "source_status",
+        "artifact_id",
+    ]
+    cols = [c for c in preferred if c in out.columns] + [c for c in out.columns if c not in preferred]
+    return out.loc[:, cols]
+
+
 def clean_prior_results() -> pd.DataFrame:
     path = WORKSPACE / "outputs/clean_crossfitted_priors/CLEAN_PRIOR_RERUN_RESULTS.csv"
     if not path.exists():
@@ -518,14 +651,17 @@ def markdown_table(df: pd.DataFrame, max_rows: int | None = None) -> str:
 def save_table(df: pd.DataFrame, stem: str, role_dir: Path, caption: str) -> list[Path]:
     role_dir.mkdir(parents=True, exist_ok=True)
     df = publicize_dataframe(df)
+    if any(c in df.columns for c in ["experiment_id", "feature_set", "control_type"]) and "result_label" not in df.columns:
+        df.insert(0, "result_label", df.apply(readable_result_label, axis=1))
+    display_df = table_for_reading(df, role_dir)
     paths = []
     csv_path = role_dir / f"{stem}.csv"
     md_path = role_dir / f"{stem}.md"
     tex_path = role_dir / f"{stem}.tex"
     df.to_csv(csv_path, index=False)
-    md_path.write_text(f"# {caption}\n\n{markdown_table(df)}", encoding="utf-8")
+    md_path.write_text(f"# {caption}\n\n{markdown_table(display_df)}", encoding="utf-8")
     try:
-        tex_path.write_text(df.to_latex(index=False, float_format="%.4f"), encoding="utf-8")
+        tex_path.write_text(display_df.to_latex(index=False, float_format="%.4f"), encoding="utf-8")
     except Exception as exc:  # pragma: no cover - depends on pandas optional behavior.
         tex_path.write_text(f"% LaTeX export failed: {exc}\n", encoding="utf-8")
     paths.extend([csv_path, md_path, tex_path])
@@ -647,6 +783,7 @@ def safe_copy(src: Path, dst: Path, reason: str, rows: list[dict[str, str]], exp
 def copy_selected_sources() -> pd.DataFrame:
     rows: list[dict[str, str]] = []
     selected = [
+        (WORKSPACE / "baseline/mvp/main.py", "experiments/main/metaesi_full4_latest/main.py", "MetaESI Figure 1 full-input training implementation snapshot", "metaesi_full4_latest"),
         (WORKSPACE / "baseline/mvp/run_esm_split_feature_ablation.py", "experiments/main/metaesi_full_endpoint/run_esm_split_feature_ablation.py", "MetaESI full4/endpoint script snapshot", "metaesi_full4_endpoint"),
         (WORKSPACE / "baseline/mvp/run_metaesi_degree_only_clean.py", "experiments/main/metaesi_clean_degree/run_metaesi_degree_only_clean.py", "MetaESI clean self-label-excluding degree baseline", "metaesi_clean_degree"),
         (WORKSPACE / "baseline/mvp/run_gard_selected_pooling_baseline.py", "experiments/extended/metaesi_gard_random/run_gard_selected_pooling_baseline.py", "MetaESI GARD-selected pooling baseline", "metaesi_gard_random"),
@@ -655,10 +792,14 @@ def copy_selected_sources() -> pd.DataFrame:
         (WORKSPACE / "baseline/mvp/analyze_gard_selection_coverage.py", "experiments/extended/metaesi_gard_random/analyze_gard_selection_coverage.py", "GARD coverage statistics script snapshot", "metaesi_gard_random"),
         (WORKSPACE / "baseline/deepgnhv/tasks/full4_autogluon/code/run_full4_autogluon.py", "experiments/main/deepgnhv/run_full4_autogluon.py", "DeepGNHV full4 AutoGluon script snapshot", "deepgnhv_full4"),
         (WORKSPACE / "baseline/deepgnhv/tasks/endpoint_ablation_autogluon/code/run_endpoint_ablation_autogluon.py", "experiments/main/deepgnhv/run_endpoint_ablation_autogluon.py", "DeepGNHV endpoint/degree AutoGluon script snapshot", "deepgnhv_endpoint_degree"),
+        (WORKSPACE / "baseline/deepgnhv/tasks/full4_lightgbm/code/run_full4_lightgbm.py", "experiments/main/deepgnhv/run_full4_lightgbm.py", "DeepGNHV VF1 catalog and pair-feature implementation snapshot", "deepgnhv_full4;deepgnhv_endpoint_degree"),
         (WORKSPACE / "baseline/deepgnhv/tasks/endpoint_controls/code/run_true_cold_autogluon.py", "experiments/supplementary/deepgnhv_true_cold/run_true_cold_autogluon.py", "DeepGNHV true cold concat_hv diagnostic script snapshot", "deepgnhv_true_cold"),
         (WORKSPACE / "baseline/sagephos/scripts/run_baselines.py", "experiments/main/sagephos/run_baselines.py", "SAGEPhos B1-B6 baseline script snapshot", "sagephos_b1_b6"),
+        (WORKSPACE / "baseline/sagephos/scripts/prepare_dataset.py", "experiments/main/sagephos/prepare_dataset.py", "SAGEPhos dataset preparation entry-point snapshot", "sagephos_b1_b6"),
+        (WORKSPACE / "baseline/sagephos/scripts/embed_sequences.py", "experiments/main/sagephos/embed_sequences.py", "SAGEPhos embedding preparation entry-point snapshot", "sagephos_b1_b6"),
         (WORKSPACE / "baseline/sagephos/round2_controls/scripts/run_round2_controls.py", "experiments/main/sagephos/run_round2_controls.py", "SAGEPhos degree/local motif control script snapshot", "sagephos_controls"),
         (WORKSPACE / "baseline/sagephos/src/sagephos_baseline/data.py", "experiments/main/sagephos/sagephos_baseline/data.py", "SAGEPhos source module snapshot", "sagephos_controls"),
+        (WORKSPACE / "baseline/sagephos/src/sagephos_baseline/embeddings.py", "experiments/main/sagephos/sagephos_baseline/embeddings.py", "SAGEPhos frozen embedding implementation snapshot", "sagephos_b1_b6"),
         (WORKSPACE / "baseline/sagephos/src/sagephos_baseline/modeling.py", "experiments/main/sagephos/sagephos_baseline/modeling.py", "SAGEPhos source module snapshot", "sagephos_controls"),
         (WORKSPACE / "baseline/stage1_preprint_controls/scripts/run_label_shuffle_controls.py", "experiments/supplementary/label_shuffle/run_label_shuffle_controls.py", "Train-label-shuffle sanity control script snapshot", "label_shuffle"),
         (WORKSPACE / "baseline/trans_test/e3_to_ppi/code/run_e3_to_ppi_transfer.py", "experiments/extended/transfer/e3_to_ppi/run_e3_to_ppi_transfer.py", "E3-substrate to generic PPI transfer diagnostic script snapshot", "e3_to_ppi_transfer"),
@@ -797,18 +938,18 @@ def make_table_data() -> dict[str, pd.DataFrame]:
         {
             "task": "MetaESI",
             "prediction_unit": "E3-substrate pair row",
-            "full_input_reference": "ESM2 full4 whole-protein mean pooling, current rerun",
+            "full_input_reference": "ESM2 whole-protein full-input reference, current rerun",
             "representation": "ESM2-t33 layer-33",
             "downstream_learner": "AutoGluon",
             "split": "saved row train/valid/test split",
             "train_valid_test": "5533 / 791 / 1581",
             "test_prevalence": "0.333",
-            "main_controls": "E3-only, SUB-only, clean degree-only, GARD/random selector control",
+            "main_controls": "E3-only, substrate-only, clean endpoint priors, GARD/random selector control",
         },
         {
             "task": "DeepGNHV",
             "prediction_unit": "human-virus PPI pair row",
-            "full_input_reference": "ProtT5 concat_hv two-endpoint reference",
+            "full_input_reference": "ProtT5 two-endpoint concatenation reference",
             "representation": "ProtT5 mean endpoint embeddings",
             "downstream_learner": "AutoGluon WeightedEnsemble_L2",
             "split": "official VF1 row/pair split",
@@ -819,7 +960,7 @@ def make_table_data() -> dict[str, pd.DataFrame]:
         {
             "task": "SAGEPhos",
             "prediction_unit": "kinase-substrate-site/window row",
-            "full_input_reference": "B6 combined/site-conditioned frozen baseline",
+            "full_input_reference": "combined site-conditioned frozen baseline",
             "representation": "ESM2 650M chunk-pooled features plus site/window features",
             "downstream_learner": "AutoGluon WeightedEnsemble_L2",
             "split": "provided test split",
@@ -1534,6 +1675,21 @@ def plot_metric_pair(df: pd.DataFrame, labels: list[str], title: str) -> plt.Fig
     return fig
 
 
+def short_fig1_label(row: pd.Series) -> str:
+    experiment_id = str(row.get("experiment_id", ""))
+    feature = str(row.get("feature_set", ""))
+    task = str(row.get("task", ""))
+    if task == "MetaESI" and experiment_id == "metaesi_row_full4_autogluon_20260609_rerun":
+        return "MetaESI\nfull input"
+    if task == "DeepGNHV" and feature == "full4":
+        return "DeepGNHV\nfull input"
+    if task == "DeepGNHV" and feature == "concat_hv":
+        return "DeepGNHV\ntwo-endpoint concat"
+    if task == "SAGEPhos" and feature == "B6_combined":
+        return "SAGEPhos\ncombined input"
+    return f"{task}\n{display_label(row)}"
+
+
 def control_color(row: pd.Series) -> str:
     text = " ".join(str(row.get(c, "")) for c in ["feature_set", "control_type", "experiment_id"]).lower()
     if any(k in text for k in ["full4", "concat_hv", "b6_combined", "full frozen", "full-input"]):
@@ -1550,11 +1706,11 @@ def short_fig2_label(row: pd.Series) -> str:
     mapping = {
         "mvp_full4": "Frozen\nfull input",
         "mvp_full4_latest": "Frozen\nfull input",
-        "full4": "Full4\ninput",
+        "full4": "Full pair\nfeatures",
         "E3-only": "E3-only",
         "SUB-only": "Substrate\nonly",
         "clean_degree_only_inner_oof": "Endpoint\npriors",
-        "concat_hv": "Combined\ninput",
+        "concat_hv": "Two-endpoint\nconcat",
         "human_only": "human-only",
         "virus_only": "virus-only",
         "clean_human_virus_endpoint_priors_inner_oof": "Endpoint\npriors",
@@ -1720,7 +1876,7 @@ def write_figures() -> None:
     figs2 = pd.read_csv(FIGURES / "source_data" / "figure_data_figS2.csv")
 
     outputs = []
-    labels1 = [f"{r.task}\n{display_label(r)}" for _, r in fig1.iterrows()]
+    labels1 = [short_fig1_label(r) for _, r in fig1.iterrows()]
     outputs += save_fig(
         plot_metric_pair(fig1, labels1, "Figure 1. Full-input frozen pLM-derived references"),
         "fig1_full_frozen_baselines",
@@ -1786,13 +1942,13 @@ def write_figures() -> None:
         """
         # Figure Captions
 
-        **Figure 1. Full-input frozen pLM-derived references.** Bars show source-backed AUROC and AUPRC point estimates for full-input frozen-representation references. Replicate availability and any source-backed SD values are reported in the source-data tables rather than encoded as mixed-protocol error bars. MetaESI uses the current saved ESM2 full4 row-split rerun; DeepGNHV shows both the pre-specified ProtT5 full4 reference and the two-endpoint concat_hv reference; SAGEPhos uses B6 combined/site-conditioned features. This figure supports that strong benchmark performance is observed under the evaluated splits, not a cross-task ranking.
+        **Figure 1. Full-input frozen pLM-derived references.** Bars show source-backed AUROC and AUPRC point estimates for full-input frozen-representation references. Replicate availability and any source-backed SD values are reported in the source-data tables rather than encoded as mixed-protocol error bars. MetaESI uses the current saved ESM2 full-input row-split rerun; DeepGNHV shows both the pre-specified ProtT5 full-input pair-feature reference and the two-endpoint concatenation reference; SAGEPhos uses the combined site-conditioned feature reference. This figure supports that strong benchmark performance is observed under the evaluated splits, not a cross-task ranking.
 
-        **Figure 2. Component-restricted and train-derived prior controls.** Facets show absolute AUPRC point estimates for component-restricted inputs and train-derived prior controls with task prevalence references. Replicate availability and any source-backed SD values are reported in the source-data tables rather than encoded as mixed-protocol error bars. MetaESI shows the current full-input rerun reference and the clean inner-OOF LogisticRegression endpoint-prior control; endpoint-only rows come from the earlier endpoint-ablation block and are interpreted separately. DeepGNHV shows both full4 and concat_hv frozen-input references, while clean endpoint priors are a full-catalog diagnostic and are not a strict ablation against the cache-filtered pLM endpoint block. SAGEPhos priors include kinase, substrate, and exact site-window/11-mer statistics. AUPRC values should be interpreted relative to the task-specific prevalence line and are not intended for cross-task comparison.
+        **Figure 2. Component-restricted and train-derived prior controls.** Facets show absolute AUPRC point estimates for component-restricted inputs and train-derived prior controls with task prevalence references. Replicate availability and any source-backed SD values are reported in the source-data tables rather than encoded as mixed-protocol error bars. MetaESI shows the current full-input rerun reference and the clean inner-OOF LogisticRegression endpoint-prior control; endpoint-only rows come from the earlier endpoint-ablation block and are interpreted separately. DeepGNHV shows both the full-input pair-feature and two-endpoint concatenation frozen-input references, while clean endpoint priors are a full-catalog diagnostic and are not a strict ablation against the cache-filtered pLM endpoint block. SAGEPhos priors include kinase, substrate, and exact site-window/11-mer statistics. AUPRC values should be interpreted relative to the task-specific prevalence line and are not intended for cross-task comparison.
 
         **Figure 3. MetaESI GARD-selected versus count-matched random pooling.** Bars compare GARD-selected frozen ESM2 token pooling with count-matched random token pooling under the selector-control block using fixed LightGBM. Error bars reflect the SD values reported in the source table. The y-axes are truncated for visual resolution; conclusions are based on point estimates and source-summary variability, not visual bar height. The supported conclusion is limited to similar observed performance in this frozen pooling baseline.
 
-        **Figure S1. Endpoint-cold diagnostics.** Bars show source-backed MetaESI single-endpoint cold and DeepGNHV true cold diagnostics. DeepGNHV cold diagnostics use concat_hv, not full4. These are endpoint-novelty diagnostics, not hard-negative or family/homology-aware evidence.
+        **Figure S1. Endpoint-cold diagnostics.** Bars show source-backed MetaESI single-endpoint cold and DeepGNHV true cold diagnostics. DeepGNHV cold diagnostics use the two-endpoint concatenation reference, not the full-input pair-feature reference. These are endpoint-novelty diagnostics, not hard-negative or family/homology-aware evidence.
 
         **Figure S2. Train-label-shuffle sanity controls.** Train labels are shuffled while test labels remain original. AUPRC is compared with task-specific prevalence. This is a basic pipeline sanity check and does not prove absence of leakage.
 

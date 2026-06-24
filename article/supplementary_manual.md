@@ -74,7 +74,7 @@ Endpoint-cold diagnostic metrics for MetaESI and DeepGNHV. MetaESI rows report E
 
 ![Table.S3](./tables/supplementary/tableS_metaesi_gard_random_summary.csv)
 
-MetaESI GARD-selected and count-matched random pooling results across row-level, E3-cold, and substrate-cold settings. The table reports mean AUROC, AUPRC, accuracy, balanced accuracy, F1, MCC, source-summary standard deviations, selector mode, classifier, random-seed count, and number of fold-level evaluations. GARD-selected pooling uses one fixed selected-region definition evaluated across five folds. Row-level random controls use 10 random seeds across five folds, whereas endpoint-cold random controls use five random seeds across five folds. This table summarizes a fixed frozen-token selector-control pipeline and does not evaluate the complete MetaESI architecture.
+MetaESI GARD-selected and count-matched random pooling results across row-level, E3-cold, and substrate-cold settings. The table reports mean AUROC, AUPRC, MCC, source-summary standard deviations, selector mode, classifier, random-seed count, and number of fold-level evaluations. GARD-selected pooling uses one fixed selected-region definition evaluated across five folds. Row-level random controls use 10 random seeds across five folds, whereas endpoint-cold random controls use five random seeds across five folds. This table summarizes a fixed frozen-token selector-control pipeline and does not evaluate the complete MetaESI architecture.
 
 ## Supplementary Data
 

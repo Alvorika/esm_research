@@ -31,6 +31,16 @@ Our analysis asks how much benchmark performance is accessible from frozen pLM r
 
 We evaluated three pLM-based biological prediction case studies that differ in prediction unit, class prevalence, representation, and evaluation protocol (Table 1). For each case study, we first established a frozen pLM-derived benchmark reference using generic tabular learners, and then compared it with controls that restrict the available information to individual components, train-derived priors, or selector-matched random restrictions.
 
+### Table 1. Key performance-attribution results across three pLM-based biological prediction case studies
+
+| Case study | Evaluation setting | Frozen full-input reference<br>(AUROC / AUPRC) | Key restricted or prior control<br>(AUROC / AUPRC) | Selector or cold diagnostic<br>(AUROC / AUPRC) | Attribution-relevant observation |
+|---|---|---:|---:|---:|---|
+| MetaESI | Row-level split | 0.827 / 0.703 | Self-label-excluding endpoint prior: 0.846 / 0.676 | GARD-selected pooling: 0.819 / 0.683; random pooling: 0.820–0.823 / 0.682–0.684 | Train-derived endpoint-prior features and count-matched random token pooling supported performance numerically similar to the frozen-reference block under their respective evaluated settings. |
+| DeepGNHV | Official VF1 split | 0.922 / 0.708 | Virus-only input: 0.701 / 0.213 | Cold-human: 0.830 / 0.401; cold-virus: 0.704 / 0.398; cold-both: 0.671 / 0.304 | The combined two-endpoint input was substantially stronger than either endpoint alone, while endpoint novelty reduced performance. |
+| SAGEPhos | Provided test split | 0.896 / 0.893 | Site/window-only: 0.634 / 0.649; train-derived kinase/substrate/site-window prior: 0.704 / 0.700 | No source-backed cold diagnostic available | Local site/window information and train-derived site-inclusive prior features retained substantial predictive signal. |
+
+Key performance-attribution results across three pLM-based biological prediction case studies. Metrics are reported as AUROC/AUPRC on the stated held-out evaluation rows and are intended for within-task interpretation only. MetaESI frozen full-input, endpoint-prior, and GARD/random analyses are separate evidence blocks with different feature constructions and downstream learners; they should not be interpreted as a single nested ablation chain. The DeepGNHV cold diagnostics use matched warm and endpoint-cold evaluation settings. SAGEPhos train-derived priors include exact site-window statistics. Complete source-backed metrics, additional control conditions, provenance metadata, and archived/superseded rows are provided in Supplementary Data 1.
+
 ### Frozen pLM-derived full-input baselines establish strong benchmark references
 
 We first quantified the performance accessible to frozen pLM-derived inputs without training the corresponding task-specific neural architectures (Fig. 1). Under the MetaESI row-level split, a verified full-input ESM2 mean-embedding rerun coupled to AutoGluon reached AUROC 0.827 and AUPRC 0.703. The test-set positive prevalence was 0.333. For DeepGNHV, a ProtT5 full-input baseline using both endpoint embeddings and pairwise feature operators reached AUROC/AUPRC 0.913/0.690 on the official VF1 split. A simpler two-endpoint concatenation of the human and viral embeddings performed slightly better, reaching 0.922/0.708; the test prevalence was 0.091. For SAGEPhos, a combined site-conditioned ESM2 feature set comprising kinase, substrate, and phosphorylation-site/window information reached 0.896/0.893 on the provided test split, whose positive prevalence was 0.503.
@@ -162,7 +172,3 @@ Each manuscript result was linked to a repository-verified source file. The clea
 ## Data and Code Availability
 
 Code, configuration files, feature manifests, split manifests, validation/test predictions, synchronized result tables, figure source tables, and the provenance index are available at [esm_research](https://github.com/alvorika/esm_research). Benchmark data remain subject to the access conditions and licenses of the corresponding source projects. Derived split identifiers and processed features are shared where those conditions permit. Exact source identifiers and provenance records for reported results are documented in the accompanying repository.
-
-## Acknowledgements
-
-We thank **[names or groups]** for discussions, computational support, and feedback on the evaluation framework. This work was supported by **[funding sources]**. The authors are responsible for the interpretation of the results.
