@@ -79,7 +79,6 @@ class EvidenceRow:
     F1: Any = ""
     MCC: Any = ""
     seed_or_fold: Any = ""
-    chance_adjusted_relative_AUPRC: Any = ""
     prevalence_baseline_AUPRC: Any = ""
     source_file: str = ""
     command: str = ""
@@ -161,7 +160,7 @@ def add_meta_full_endpoint(rows: list[EvidenceRow]) -> None:
                 control_type=ctype,
                 feature_set=str(r["feature_set"]),
                 representation=rep,
-                classifier_or_head="AutoGluon WeightedEnsemble_L2",
+                classifier_or_head="Manual holdout-weighted ensemble (LR + LightGBM + MLP)",
                 split_name="row",
                 split_unit="row 5-fold",
                 train_n=stats.get("train", {}).get("n", ""),
@@ -210,7 +209,6 @@ def add_meta_clean_degree(rows: list[EvidenceRow]) -> None:
                 F1=float(r["F1"]),
                 MCC=float(r["MCC"]),
                 seed_or_fold="seed=42; inner_folds=5" if r["variant"] == "inner_oof" else "seed=42; leave-one-edge-out",
-                chance_adjusted_relative_AUPRC=float(r["chance_adjusted_relative_AUPRC"]),
                 prevalence_baseline_AUPRC=float(r["test_positive_prevalence"]),
                 source_file=str(META_CLEAN_METRICS),
                 command="uv run python run_metaesi_degree_only_clean.py",
@@ -681,7 +679,7 @@ def write_summary(path: Path, df: pd.DataFrame) -> None:
         "",
         "## 6. Can Figure 2 Be Regenerated Safely?",
         "",
-        "Yes. Use `figure_data_fig2.csv`, absolute AUPRC with prevalence lines, and optionally the chance-adjusted relative AUPRC for MetaESI clean degree-only as a secondary diagnostic. Do not use raw AUPRC/full AUPRC as a signal-fraction claim.",
+        "Yes. Use `figure_data_fig2.csv` with absolute AUPRC and prevalence lines. Do not use raw or chance-adjusted AUPRC ratios as signal-fraction claims.",
         "",
         "## 7. Remaining Provenance or Interpretation Risks",
         "",
@@ -708,7 +706,6 @@ def main() -> None:
         "AUROC",
         "AUPRC",
         "positive_rate_test",
-        "chance_adjusted_relative_AUPRC",
         "eligibility",
         "source_file",
     ]

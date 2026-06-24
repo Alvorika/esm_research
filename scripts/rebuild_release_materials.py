@@ -369,7 +369,6 @@ def clean_prior_main_rows() -> pd.DataFrame:
                 "F1": r["F1"],
                 "MCC": r["MCC"],
                 "seed_or_fold": "seed=42; inner_folds=5" if construction_variant == "inner_oof" else "seed=42; leave-one-row-out",
-                "chance_adjusted_relative_AUPRC": np.nan,
                 "prevalence_baseline_AUPRC": test_counts.get("positive_rate", r.get("prevalence", np.nan)),
                 "source_file": r["metrics_file"],
                 "command": "existing clean rerun artifact; no manuscript rebuild rerun",
@@ -428,7 +427,6 @@ def metaesi_latest_full_reference_rows() -> pd.DataFrame:
                 "F1": float(r["f1"]),
                 "MCC": float(r["mcc"]),
                 "seed_or_fold": "seed=666",
-                "chance_adjusted_relative_AUPRC": np.nan,
                 "prevalence_baseline_AUPRC": 527 / 1581,
                 "source_file": str(METAESI_LATEST_FULL_METRICS),
                 "command": "existing rerun artifact; no manuscript rebuild rerun",
@@ -552,7 +550,7 @@ def build_figure_raw_replicate_tables(fig1: pd.DataFrame, fig2: pd.DataFrame) ->
                     "task": "MetaESI",
                     "experiment_id": meta_map.get(str(r["feature_set"]), f"metaesi_row_{r['feature_set']}_WeightedEnsemble_L2"),
                     "feature_set": r["feature_set"],
-                    "classifier_or_head": r["model"],
+                    "classifier_or_head": "Manual holdout-weighted ensemble (LR + LightGBM + MLP)",
                     "replicate_type": "outer_fold",
                     "replicate_id": int(r["fold"]),
                     "AUROC": r["auroc"],
@@ -2181,7 +2179,7 @@ def write_docs(source_map: pd.DataFrame | None = None) -> None:
         - Benchmark utility and attribution are distinct questions.
         - Controls are overlapping diagnostics and should not be summed or subtracted as purified architecture contribution.
         - SAGEPhos is kinase-substrate-site/window prediction.
-        - MetaESI full4/endpoint AutoGluon, clean degree-only, and GARD/random LightGBM blocks are separate evidence blocks.
+        - MetaESI current full-input AutoGluon, manual endpoint-ablation ensemble, clean endpoint-prior, and GARD/random LightGBM blocks are separate evidence blocks.
         - DeepGNHV clean endpoint priors use original VF1 catalog rows and are a full-catalog diagnostic, not a strict cache-filtered pLM ablation.
         - SAGEPhos clean priors include kinase, substrate, and exact 11-mer/site-window statistics and should be labeled as site-window-inclusive priors.
         - The eight DeepGNHV/SAGEPhos clean prior runs passed self-label-exclusion checks and used no exact pair identity/frequency or sequence embeddings.

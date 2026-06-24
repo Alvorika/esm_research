@@ -6,7 +6,7 @@
 - Benchmark utility and attribution are distinct questions.
 - Controls are overlapping diagnostics and should not be summed or subtracted as purified architecture contribution.
 - SAGEPhos is kinase-substrate-site/window prediction.
-- MetaESI full4/endpoint AutoGluon, clean degree-only, and GARD/random LightGBM blocks are separate evidence blocks.
+- MetaESI current full-input AutoGluon, manual endpoint-ablation ensemble, clean endpoint-prior, and GARD/random LightGBM blocks are separate evidence blocks.
 - DeepGNHV clean endpoint priors use original VF1 catalog rows and are a full-catalog diagnostic, not a strict cache-filtered pLM ablation.
 - SAGEPhos clean priors include kinase, substrate, and exact 11-mer/site-window statistics and should be labeled as site-window-inclusive priors.
 - The eight DeepGNHV/SAGEPhos clean prior runs passed self-label-exclusion checks and used no exact pair identity/frequency or sequence embeddings.

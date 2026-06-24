@@ -7,4 +7,4 @@
   - `leave_one_edge_out`: each training row is excluded from its own endpoint counts/rates.
   - `inner_oof`: outer training rows use 5-fold stratified inner out-of-fold endpoint statistics with seed 42.
 - Valid/test endpoint-frequency features are computed from outer training rows only.
-- Chance-adjusted relative AUPRC uses full-input frozen baseline AUPRC = 0.714.
+- Legacy note: the archived `chance_adjusted_relative_AUPRC` field used an older full-input reference AUPRC of 0.714. It is deprecated, omitted from current release tables, and not used for claims.

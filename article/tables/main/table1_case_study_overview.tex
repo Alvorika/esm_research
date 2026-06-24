@@ -1,9 +1,9 @@
-\begin{tabular}{lllllllll}
+\begin{tabular}{llllllll}
 \toprule
-task & prediction_unit & full_input_reference & representation & downstream_learner & split & train_valid_test & test_prevalence & main_controls \\
+task & split & test_prevalence & prediction_unit & full_input_reference & downstream_learner & train_valid_test & main_controls \\
 \midrule
-MetaESI & E3-substrate pair row & ESM2 full4 whole-protein mean pooling, current rerun & ESM2-t33 layer-33 & AutoGluon & saved row train/valid/test split & 5533 / 791 / 1581 & 0.333 & E3-only, SUB-only, clean degree-only, GARD/random selector control \\
-DeepGNHV & human-virus PPI pair row & ProtT5 concat_hv two-endpoint reference & ProtT5 mean endpoint embeddings & AutoGluon WeightedEnsemble_L2 & official VF1 row/pair split & 170174 / 18909 / 40533 for endpoint block & 0.091 & human-only, virus-only, clean full-catalog endpoint priors as supplement/diagnostic; cold diagnostics in supplement \\
-SAGEPhos & kinase-substrate-site/window row & B6 combined/site-conditioned frozen baseline & ESM2 650M chunk-pooled features plus site/window features & AutoGluon WeightedEnsemble_L2 & provided test split & 29375 / 3672 / 3672 & 0.503 & site-only, kinase-only, substrate-only, clean kinase/substrate/site-window priors, local motif controls \\
+MetaESI & saved row train/valid/test split & 0.333 & E3-substrate pair row & ESM2 whole-protein full-input reference, current rerun & AutoGluon & 5533 / 791 / 1581 & E3-only, substrate-only, clean endpoint priors, GARD/random selector control \\
+DeepGNHV & official VF1 row/pair split & 0.091 & human-virus PPI pair row & ProtT5 two-endpoint concatenation reference & AutoGluon WeightedEnsemble_L2 & 170174 / 18909 / 40533 for endpoint block & human-only, virus-only, clean full-catalog endpoint priors as supplement/diagnostic; cold diagnostics in supplement \\
+SAGEPhos & provided test split & 0.503 & kinase-substrate-site/window row & combined site-conditioned frozen baseline & AutoGluon WeightedEnsemble_L2 & 29375 / 3672 / 3672 & site-only, kinase-only, substrate-only, clean kinase/substrate/site-window priors, local motif controls \\
 \bottomrule
 \end{tabular}
