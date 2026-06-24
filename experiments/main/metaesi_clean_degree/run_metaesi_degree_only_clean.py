@@ -36,7 +36,7 @@ SPLIT_FILE = ROOT / "outputs/esm2_mean_autogluon_2026-06-09/split_assignments.cs
 OUT = ROOT / "outputs/metaesi_degree_only_clean"
 PRED_DIR = OUT / "predictions"
 CONFIG_FILE = OUT / "config.json"
-FULL_BASELINE_AUPRC = 0.714
+FULL_BASELINE_AUPRC = 0.7031101021479171
 SEED = 42
 INNER_FOLDS = 5
 
