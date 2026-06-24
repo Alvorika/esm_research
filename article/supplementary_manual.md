@@ -30,7 +30,7 @@ For row-level evaluation, random controls were repeated across 10 random seeds a
 
 ### Supplementary Note 3. Endpoint-cold and train-label-shuffle diagnostics
 
-Endpoint-cold analyses were used as supplementary stress tests for endpoint novelty. In MetaESI, E3-cold and substrate-cold diagnostics were obtained from a saved ESM2 feature-ablation block and are interpreted separately from the current full-input rerun. That block used a manually implemented holdout-weighted ensemble of LogisticRegression, fixed LightGBM, and a PyTorch multilayer perceptron; it did not use AutoGluon. In DeepGNHV, cold-human, cold-virus, and cold-both evaluations used the two-endpoint frozen representation under matched warm and cold evaluation settings. No kinase-cold, substrate-cold, or site-cold diagnostic was available for SAGEPhos.
+Endpoint-cold analyses were used as supplementary stress tests for endpoint novelty. In MetaESI, E3-cold and substrate-cold diagnostics were obtained from a saved ESM2 feature-ablation block and are interpreted separately from the current full-input rerun. That block used a holdout-weighted ensemble of LogisticRegression, fixed LightGBM, and a PyTorch multilayer perceptron, with weights selected within each outer-training fold. In DeepGNHV, cold-human, cold-virus, and cold-both evaluations used the two-endpoint frozen representation under matched warm and cold evaluation settings. No kinase-cold, substrate-cold, or site-cold diagnostic was available for SAGEPhos.
 
 These endpoint-cold analyses do not constitute hard-negative, matched-negative, family-aware, homology-aware, or external-cohort evaluation. They assess performance under the available endpoint-novelty splits only.
 
