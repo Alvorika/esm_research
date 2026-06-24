@@ -50,6 +50,7 @@ DARK_BLUE = "#174a7c"
 PALE_BLUE = "#d8ecfb"
 GRAY = "#5f6b7a"
 PUBLIC_DROP_COLUMNS = ["chance_adjusted_relative_AUPRC"]
+METAESI_PUBLIC_ENSEMBLE = "Holdout-weighted LR/LGBM/MLP ensemble"
 
 FORBIDDEN_PHRASES = [
     "data leakage",
@@ -122,6 +123,131 @@ def publicize_string(value: object) -> object:
     return value.replace(str(WORKSPACE), "${WORKSPACE_ROOT}")
 
 
+def metaesi_historical_split(row: pd.Series) -> str:
+    """Resolve the split even for raw replicate rows without split metadata."""
+    split = str(row.get("split_name", row.get("split", "")))
+    if split and split != "nan":
+        return split
+    experiment = str(row.get("experiment_id", ""))
+    if experiment.startswith("metaesi_row_") or experiment.startswith("metaesi_legacy_row_"):
+        return "row"
+    if "_E3-cold_" in experiment:
+        return "E3-cold"
+    if "_SUB-cold_" in experiment:
+        return "SUB-cold"
+    return ""
+
+
+def metaesi_public_experiment_id(row: pd.Series) -> str | None:
+    """Return a stable public ID for historical MetaESI ensemble rows."""
+    if str(row.get("task", "")) != "MetaESI":
+        return None
+    evidence = str(row.get("evidence_block", ""))
+    experiment = str(row.get("experiment_id", ""))
+    split = metaesi_historical_split(row)
+    feature = str(row.get("feature_set", ""))
+    historical = (
+        evidence in {"A_full_frozen_or_B_endpoint", "S1_endpoint_cold_diagnostics"}
+        or "_WeightedEnsemble_L2" in experiment
+    )
+    if not historical:
+        return None
+
+    feature_slug = {
+        "mvp_full4": "full_input",
+        "E3+SUB": "e3_sub",
+        "E3-only": "e3_only",
+        "SUB-only": "sub_only",
+    }.get(feature)
+    if not feature_slug:
+        return None
+    split_slug = {
+        "row": "endpoint",
+        "E3-cold": "e3_cold",
+        "SUB-cold": "sub_cold",
+    }.get(split)
+    if not split_slug:
+        return None
+    return f"metaesi_{split_slug}_{feature_slug}_holdout_ensemble"
+
+
+def metaesi_internal_experiment_id(row: pd.Series) -> str | None:
+    """Recover the historical internal ID for the public provenance map."""
+    public_id = metaesi_public_experiment_id(row)
+    if public_id is None:
+        return None
+    split = metaesi_historical_split(row)
+    feature = str(row.get("feature_set", ""))
+    if split == "row":
+        return f"metaesi_row_{feature}_WeightedEnsemble_L2"
+    feature_token = {
+        "mvp_full4": "mvp_full4",
+        "E3+SUB": "E3plusSUB",
+        "E3-only": "E3-only",
+        "SUB-only": "SUB-only",
+    }[feature]
+    return f"metaesi_esm2_{split}_{feature_token}_WeightedEnsemble_L2"
+
+
+def normalize_public_identifiers(df: pd.DataFrame) -> pd.DataFrame:
+    """Normalize public labels while retaining raw identifiers in provenance."""
+    out = df.copy()
+    if "task" not in out.columns:
+        return out
+    public_ids = out.apply(metaesi_public_experiment_id, axis=1)
+    mask = public_ids.notna()
+    if not mask.any():
+        return out
+    if "experiment_id" in out.columns:
+        out.loc[mask, "experiment_id"] = public_ids[mask]
+    for col in ["classifier_or_head", "model"]:
+        if col in out.columns:
+            out.loc[mask, col] = METAESI_PUBLIC_ENSEMBLE
+    return out
+
+
+def build_public_to_internal_id_mapping(frames: Iterable[pd.DataFrame]) -> pd.DataFrame:
+    rows: list[dict[str, object]] = []
+    for df in frames:
+        if not isinstance(df, pd.DataFrame) or "task" not in df.columns:
+            continue
+        for _, row in df[df["task"].astype(str).eq("MetaESI")].iterrows():
+            public_id = metaesi_public_experiment_id(row)
+            internal_id = metaesi_internal_experiment_id(row)
+            if not public_id or not internal_id:
+                continue
+            rows.append(
+                {
+                    "task": "MetaESI",
+                    "public_experiment_id": public_id,
+                    "internal_experiment_id": internal_id,
+                    "evidence_block": row.get("evidence_block", ""),
+                    "feature_set": row.get("feature_set", ""),
+                    "split_name": row.get("split_name", row.get("split", "")),
+                    "public_classifier_display": METAESI_PUBLIC_ENSEMBLE,
+                    "internal_model_label": "WeightedEnsemble_L2",
+                    "source_file": row.get("source_file", row.get("internal_source_path", "")),
+                }
+            )
+    if not rows:
+        return pd.DataFrame(
+            columns=[
+                "task",
+                "public_experiment_id",
+                "internal_experiment_id",
+                "evidence_block",
+                "feature_set",
+                "split_name",
+                "public_classifier_display",
+                "internal_model_label",
+                "source_file",
+            ]
+        )
+    return pd.DataFrame(rows).drop_duplicates(
+        subset=["public_experiment_id", "internal_experiment_id"]
+    ).sort_values(["split_name", "feature_set"]).reset_index(drop=True)
+
+
 def publicize_dataframe(df: pd.DataFrame) -> pd.DataFrame:
     """Prepare a table for public release without changing metric values.
 
@@ -130,7 +256,7 @@ def publicize_dataframe(df: pd.DataFrame) -> pd.DataFrame:
     from public tables because it was a legacy descriptive ratio and is not used
     for manuscript claims.
     """
-    out = df.copy()
+    out = normalize_public_identifiers(df)
     if "source_file" in out.columns:
         source_alias = out["source_file"].map(publicize_string)
         out = out.rename(columns={"source_file": "internal_source_path"})
@@ -474,8 +600,8 @@ def apply_clean_prior_overlay(main: pd.DataFrame, fig2: pd.DataFrame) -> tuple[p
     # Rebuild Figure 2 source from current main rows so deprecated prior rows do not leak into figures.
     fig2_ids = [
         "metaesi_row_full4_autogluon_20260609_rerun",
-        "metaesi_row_E3-only_WeightedEnsemble_L2",
-        "metaesi_row_SUB-only_WeightedEnsemble_L2",
+        "metaesi_endpoint_e3_only_holdout_ensemble",
+        "metaesi_endpoint_sub_only_holdout_ensemble",
         "metaesi_clean_degree_inner_oof_LogisticRegression",
         "prott5_mean:full4:autogluon",
         "prott5_mean:concat_hv:autogluon",
@@ -559,7 +685,9 @@ def build_figure_raw_replicate_tables(fig1: pd.DataFrame, fig2: pd.DataFrame) ->
                     "notes": "Raw fold-level metrics from the MetaESI ESM feature-ablation block.",
                 }
             )
-    raw_all = publicize_dataframe(pd.DataFrame(raw_rows))
+    # Match using stable public IDs because canonical release tables are
+    # themselves persisted with public-facing identifiers.
+    raw_all = normalize_public_identifiers(pd.DataFrame(raw_rows))
 
     def table_for(fig_df: pd.DataFrame, figure: str) -> pd.DataFrame:
         rows: list[pd.DataFrame] = []
@@ -1370,6 +1498,20 @@ def build_source_provenance_map(table_data: dict[str, pd.DataFrame]) -> pd.DataF
 def write_tables() -> None:
     ensure_dirs()
     data = make_table_data()
+    id_mapping = build_public_to_internal_id_mapping(
+        [
+            data["complete_control_metrics"],
+            data["figure1_source"],
+            data["figure2_source"],
+            data["figure2_raw_source"],
+            data["figureS1_source"],
+        ]
+    )
+    mapping_path = REPO / "manifests" / "PUBLIC_TO_INTERNAL_ID_MAPPING.csv"
+    mapping_out = id_mapping.copy()
+    if "source_file" in mapping_out.columns:
+        mapping_out["source_file"] = mapping_out["source_file"].map(publicize_string)
+    mapping_out.to_csv(mapping_path, index=False)
     table_outputs = []
     complete_active = data["complete_control_metrics"][
         ~data["complete_control_metrics"]["eligibility"].astype(str).str.contains("archive", case=False, na=False)
@@ -1445,6 +1587,15 @@ def write_tables() -> None:
         "",
     ]
     (CANONICAL / "audit_summary.md").write_text("\n".join(summary_lines), encoding="utf-8")
+
+    # Keep the article-facing table mirror synchronized with root release tables.
+    article_table_root = REPO / "article" / "tables"
+    for role in ["main", "supplementary"]:
+        for path in (TABLES / role).glob("*"):
+            if path.is_file():
+                destination = article_table_root / role / path.name
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(path, destination)
 
     data["experiment_catalog"].to_csv(REPO / "manifests" / "EXPERIMENT_CATALOG.csv", index=False)
     (REPO / "docs" / "EXPERIMENT_CATALOG.md").write_text(

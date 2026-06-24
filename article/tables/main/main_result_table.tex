@@ -2,9 +2,9 @@
 \toprule
 task & result_label & classifier_or_head & split_name & positive_rate_test & AUROC & AUPRC & eligibility & source_status & artifact_id \\
 \midrule
-MetaESI & E3+substrate concat & Manual holdout-weighted ensemble (LR + LightGBM + MLP) & row & 0.3333 & 0.8315 & 0.6882 & main-text & repository-verified & src_3f4bdf23b1aa \\
-MetaESI & E3-only & Manual holdout-weighted ensemble (LR + LightGBM + MLP) & row & 0.3333 & 0.6694 & 0.4044 & main-text & repository-verified & src_3f4bdf23b1aa \\
-MetaESI & substrate-only & Manual holdout-weighted ensemble (LR + LightGBM + MLP) & row & 0.3333 & 0.4776 & 0.3005 & main-text & repository-verified & src_3f4bdf23b1aa \\
+MetaESI & E3+substrate concat & Holdout-weighted LR/LGBM/MLP ensemble & row & 0.3333 & 0.8315 & 0.6882 & main-text & repository-verified & src_3f4bdf23b1aa \\
+MetaESI & E3-only & Holdout-weighted LR/LGBM/MLP ensemble & row & 0.3333 & 0.6694 & 0.4044 & main-text & repository-verified & src_3f4bdf23b1aa \\
+MetaESI & substrate-only & Holdout-weighted LR/LGBM/MLP ensemble & row & 0.3333 & 0.4776 & 0.3005 & main-text & repository-verified & src_3f4bdf23b1aa \\
 MetaESI & endpoint priors, leave-one-edge-out, LR & LogisticRegression & row & 0.3333 & 0.8489 & 0.6922 & main-text & repository-verified & src_925e5e4fc5f2 \\
 MetaESI & endpoint priors, leave-one-edge-out, fixed HGB & HistGradientBoosting_fixed & row & 0.3333 & 0.6985 & 0.5721 & supplement & repository-verified & src_925e5e4fc5f2 \\
 MetaESI & endpoint priors, inner OOF, LR & LogisticRegression & row & 0.3333 & 0.8455 & 0.6763 & main-text & repository-verified & src_925e5e4fc5f2 \\

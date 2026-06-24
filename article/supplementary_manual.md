@@ -18,8 +18,6 @@ Two training-row label-exclusion procedures were evaluated. In the primary inner
 
 The primary MetaESI prior-control result used LogisticRegression with balanced class weighting. Fixed HistGradientBoosting and leave-one-edge-out LogisticRegression were evaluated as sensitivity analyses. DeepGNHV and SAGEPhos prior diagnostics were constructed analogously using cross-fitted training-derived features. DeepGNHV priors used human and virus endpoint statistics, whereas SAGEPhos priors included kinase, substrate, and exact local site-window statistics. Accordingly, the SAGEPhos controls quantify site-window-inclusive prior signal rather than generic degree alone.
 
-An archived MetaESI experiment output contains a chance-adjusted relative-AUPRC field calculated against an older full-input reference. This derived ratio is deprecated, omitted from current release tables, and not used in figures or claims.
-
 ### Supplementary Note 2. Restriction-matched MetaESI GARD selector controls
 
 The MetaESI selector-control analysis evaluated a fixed frozen-token pooling pipeline rather than the complete MetaESI architecture. Frozen ESM2 token representations were pooled over either GARD-selected positions or count-matched random positions. Pair features were constructed from the two pooled endpoint representations, their element-wise absolute difference, and their element-wise product. A fixed LightGBM classifier was used for the principal selector-control analyses.
