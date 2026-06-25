@@ -212,57 +212,7 @@ MetaESI GARD-selected and count-matched random pooling results across row-level,
 
 \section{Supplementary Data}
 
-\subsection{Supplementary Data 1. Main result table}
+\subsection{Supplementary Data 1. Complete performance-attribution metrics}
 
-\begin{table}[H]
-  \centering
-  \caption*{Supplementary Data 1. Main result table.}
-  \fontsize{5}{5.4}\selectfont
-  \setlength{\tabcolsep}{1.2pt}
-  \renewcommand{\arraystretch}{0.92}
-  \begin{tabularx}{\textwidth}{@{}P{0.075\textwidth}P{0.105\textwidth}P{0.235\textwidth}P{0.145\textwidth}P{0.105\textwidth}rrrP{0.075\textwidth}@{}}
-    \toprule
-    \textbf{Task} & \textbf{Block} & \textbf{Feature set} & \textbf{Classifier/head} & \textbf{Split} & \textbf{AUROC} & \textbf{AUPRC} & \textbf{Prev.} & \textbf{Eligibility} \\
-    \midrule
-    MetaESI & A/B endpoint & E3+SUB & Holdout-weighted ens. & row & 0.831 & 0.688 & 0.333 & main-text \\
-    MetaESI & A/B endpoint & E3-only & Holdout-weighted ens. & row & 0.669 & 0.404 & 0.333 & main-text \\
-    MetaESI & A/B endpoint & SUB-only & Holdout-weighted ens. & row & 0.478 & 0.301 & 0.333 & main-text \\
-    MetaESI & C prior & clean degree only leave one edge out & LogisticRegression & row & 0.849 & 0.692 & 0.333 & main-text \\
-    MetaESI & C prior & clean degree only leave one edge out & HGB fixed & row & 0.699 & 0.572 & 0.333 & supplement \\
-    MetaESI & C prior & clean degree only inner oof & LogisticRegression & row & 0.846 & 0.676 & 0.333 & main-text \\
-    MetaESI & C prior & clean degree only inner oof & HGB fixed & row & 0.847 & 0.684 & 0.333 & supplement \\
-    MetaESI & D selector & GARD selected & LightGBM fixed & row & 0.819 & 0.683 & -- & main-text \\
-    MetaESI & D selector & random both & LightGBM fixed & row & 0.823 & 0.684 & -- & main-text \\
-    MetaESI & D selector & random e3 & LightGBM fixed & row & 0.820 & 0.683 & -- & main-text \\
-    MetaESI & D selector & random sub & LightGBM fixed & row & 0.821 & 0.682 & -- & main-text \\
-    DeepGNHV & A full & full4 & WE L2 & VF1 official & 0.913 & 0.690 & 0.091 & main-text \\
-    DeepGNHV & A/BC controls & human only & WE L2 & VF1 official & 0.550 & 0.130 & 0.091 & main-text \\
-    DeepGNHV & A/BC controls & virus only & WE L2 & VF1 official & 0.701 & 0.213 & 0.091 & main-text \\
-    DeepGNHV & A/BC controls & concat hv & WE L2 & VF1 official & 0.922 & 0.708 & 0.091 & main-text \\
-    DeepGNHV & S1 cold & concat hv & WE L2 & cold human & 0.830 & 0.401 & 0.088 & supplement \\
-    DeepGNHV & S1 cold & concat hv & WE L2 & cold virus & 0.704 & 0.398 & 0.115 & supplement \\
-    DeepGNHV & S1 cold & concat hv & WE L2 & cold both & 0.671 & 0.304 & 0.111 & supplement \\
-    SAGEPhos & A/BC site controls & B1 site only & WE L2 & test & 0.634 & 0.649 & 0.503 & main-text \\
-    SAGEPhos & A/BC site controls & B2 kinase only & WE L2 & test & 0.547 & 0.536 & 0.503 & main-text \\
-    SAGEPhos & A/BC site controls & B3 full substrate only & WE L2 & test & 0.631 & 0.611 & 0.503 & main-text \\
-    SAGEPhos & A/BC site controls & B6 combined & WE L2 & test & 0.896 & 0.893 & 0.503 & main-text \\
-    SAGEPhos & A/BC site controls & site onehot 11mer & WE L2 & test & 0.666 & 0.661 & 0.503 & main-text \\
-    SAGEPhos & A/BC site controls & site aa property & WE L2 & test & 0.658 & 0.645 & 0.503 & main-text \\
-    SAGEPhos & A/BC site controls & site kmer composition & WE L2 & test & 0.637 & 0.640 & 0.503 & main-text \\
-    DeepGNHV & C endpoint prior & clean human virus endpoint priors inner oof & LR balanced & VF1 official/full catalog & 0.706 & 0.233 & 0.091 & main-text \\
-    DeepGNHV & C endpoint prior & clean human virus endpoint priors inner oof & HGB fixed & VF1 official/full catalog & 0.795 & 0.402 & 0.091 & supplement \\
-    DeepGNHV & C endpoint prior & clean human virus endpoint priors loo & LR balanced & VF1 official/full catalog & 0.702 & 0.221 & 0.091 & supplement \\
-    DeepGNHV & C endpoint prior & clean human virus endpoint priors loo & HGB fixed & VF1 official/full catalog & 0.640 & 0.241 & 0.091 & supplement \\
-    SAGEPhos & C site/window prior & clean kinase substrate sitewindow priors inner oof & LR balanced & provided test & 0.704 & 0.700 & 0.503 & main-text \\
-    SAGEPhos & C site/window prior & clean kinase substrate sitewindow priors inner oof & HGB fixed & provided test & 0.722 & 0.718 & 0.503 & supplement \\
-    SAGEPhos & C site/window prior & clean kinase substrate sitewindow priors loo & LR balanced & provided test & 0.706 & 0.702 & 0.503 & supplement \\
-    SAGEPhos & C site/window prior & clean kinase substrate sitewindow priors loo & HGB fixed & provided test & 0.600 & 0.617 & 0.503 & supplement \\
-    MetaESI & A rerun & mvp full4 latest & LogisticRegression & row & 0.762 & 0.572 & 0.333 & supplement \\
-    MetaESI & A rerun & mvp full4 latest & AutoGluon & row & 0.827 & 0.703 & 0.333 & main-text \\
-    \bottomrule
-  \end{tabularx}
-\end{table}
-\normalsize
-
-This table reports the public-facing columns from the main\_result\_table summary. Provenance fields and internal source locations are retained in the source data but are not displayed in the PDF.
+A machine-readable CSV file is provided separately.
 \end{document}
