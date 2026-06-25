@@ -113,26 +113,6 @@ def embed_sequences(
     pending_sequences: list[str] = []
     pending_meta: list[tuple[str, int, int]] = []
 
-    def flush() -> None:
-        if not pending_labels:
-            return
-        pooled = embed_chunk_batch(model, alphabet, pending_labels, pending_sequences, repr_layer, device)
-        grouped: dict[str, list[tuple[np.ndarray, int]]] = {}
-        for label, sequence, (seq_hash, orig_len, n_chunks) in zip(pending_labels, pending_sequences, pending_meta):
-            grouped.setdefault(seq_hash, []).append((pooled[label], len(sequence)))
-            if len(grouped[seq_hash]) == n_chunks:
-                vecs = grouped.pop(seq_hash)
-                weights = np.array([w for _, w in vecs], dtype=np.float32)
-                mat = np.stack([v for v, _ in vecs]).astype(np.float32)
-                emb = (mat * weights[:, None]).sum(axis=0) / weights.sum()
-                seq_hashes.append(seq_hash)
-                embeddings.append(emb.astype(np.float32))
-                lengths.append(orig_len)
-                chunk_counts.append(n_chunks)
-        pending_labels.clear()
-        pending_sequences.clear()
-        pending_meta.clear()
-
     # Keep group state outside batch flushes for sequences with many chunks.
     grouped_vectors: dict[str, list[tuple[np.ndarray, int]]] = {}
     grouped_expected: dict[str, tuple[int, int]] = {}
@@ -140,8 +120,13 @@ def embed_sequences(
     def flush_stable() -> None:
         if not pending_labels:
             return
-        pooled = embed_chunk_batch(model, alphabet, pending_labels, pending_sequences, repr_layer, device)
-        for label, sequence, (seq_hash, orig_len, n_chunks) in zip(pending_labels, pending_sequences, pending_meta):
+
+        labels = list(pending_labels)
+        sequences = list(pending_sequences)
+        meta = list(pending_meta)
+        pooled = embed_chunk_batch(model, alphabet, labels, sequences, repr_layer, device)
+
+        for label, sequence, (seq_hash, orig_len, n_chunks) in zip(labels, sequences, meta):
             grouped_vectors.setdefault(seq_hash, []).append((pooled[label], len(sequence)))
             grouped_expected[seq_hash] = (orig_len, n_chunks)
             if len(grouped_vectors[seq_hash]) == n_chunks:
@@ -185,6 +170,14 @@ def embed_sequences(
 
     if emb_arr.shape[1] != dim:
         raise RuntimeError(f"Expected embedding dim {dim}, got {emb_arr.shape[1]}")
+
+    expected = set(df["seq_hash"].astype(str))
+    observed = set(seq_hash_arr.astype(str))
+    if expected != observed:
+        raise RuntimeError(
+            f"Embedding coverage mismatch: missing={len(expected - observed)}, "
+            f"extra={len(observed - expected)}"
+        )
 
     np.savez_compressed(
         output_npz,

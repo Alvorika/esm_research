@@ -8,15 +8,26 @@
 \usepackage{hyperref}
 \usepackage{xurl}
 \usepackage{tabularx}
+\usepackage{authblk}
 
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{0.85\baselineskip}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\renewcommand\Authfont{\normalsize}
+\renewcommand\Affilfont{\small}
 
 \title{Performance Attribution in pLM-Based Biological Relation Prediction}
-\author{Author Name}
-\date{\today}
+% Fill in author names, affiliation numbers, and correspondence details.
+% Reuse affiliation numbers for authors from the same institution.
+\author[1]{Kehan Zhu}
+\author[1]{Wenbo Zhao}
+\author[1]{Yuxuan Zhang}
+\author[1]{Zanxian Xia\thanks{Corresponding author: xiazanxian@sklmg.edu.cn}}
+
+\affil[1]{Department of Cell Biology, Central South University, Changsha, China}
+
+\date{}
 
 \begin{document}
 \maketitle
@@ -222,7 +233,7 @@ Code, configuration files, feature manifests, split manifests, validation/test p
 
 \subsection{Author Contributions}
 
-[Your Name] conceived the study, designed the analysis framework, performed data curation and formal analysis, developed and audited the computational workflows, generated the figures and tables, and wrote the manuscript.
+ Kehan Zhu conceived the study, designed the analysis framework, performed data curation and formal analysis, developed and audited the computational workflows, generated the figures and tables, and wrote the manuscript. Wenbo Zhao contributed exploratory baseline analyses that informed the development of the audit framework. Yuxuan Zhang contributed replication-oriented computational work that informed the project’s methodological development. Zanxian Xia provided scientific oversight, critically reviewed the study framing and manuscript, and approved the final version.
 
 \subsection{Funding}
 
@@ -230,7 +241,7 @@ This work received no specific funding.
 
 \subsection{Competing Interests}
 
-The author declares no competing interests.
+The authors declare no competing interests.
 
 \subsection{Ethics Statement}
 
