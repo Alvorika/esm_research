@@ -1,6 +1,6 @@
-# Initializing A Standalone Release Repository
+# Standalone Release Repository
 
-`final_manuscript_v0` is currently inside the parent `/workspace` Git repository. To publish `repo/` as a standalone repository, copy `repo/` outside the parent checkout and then run:
+This directory is intended to be published as a standalone release repository. If starting from a fresh copied `repo/` tree without Git metadata, initialize it with:
 
 ```bash
 cd repo
@@ -9,4 +9,4 @@ git add .
 git commit -m 'stage1 baseline decomposition release package'
 ```
 
-No nested `.git` directory was created during the audit.
+The public repository should be pushed from the standalone repo root, not from the larger private workspace checkout.

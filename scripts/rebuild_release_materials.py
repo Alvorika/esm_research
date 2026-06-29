@@ -32,7 +32,12 @@ import pandas as pd
 
 
 REPO = Path(__file__).resolve().parents[1]
-ROOT = REPO.parent
+# The original working tree placed this release package under
+# final_manuscript_v0/repo and wrote manuscript assets one directory above it.
+# In the public standalone repository, keep generated manuscript assets inside
+# repo/article unless RELEASE_ROOT is explicitly provided.
+DEFAULT_RELEASE_ROOT = REPO / "article"
+ROOT = Path(os.environ.get("RELEASE_ROOT", DEFAULT_RELEASE_ROOT))
 WORKSPACE = Path(os.environ.get("WORKSPACE_ROOT", "/workspace"))
 CANONICAL = REPO / "results" / "canonical"
 TABLES = ROOT / "tables"
@@ -732,7 +737,7 @@ def repair_canonical_inputs() -> None:
     if not p.exists():
         return
     df = pd.read_csv(p)
-    stale = "/workspace/article/current_stage1_preprint_idea.md"
+    stale = str(WORKSPACE / "article/current_stage1_preprint_idea.md")
     mask = df["source_file"].astype(str).eq(stale)
     if mask.any():
         df.loc[mask, "source_file"] = str(CURRENT_IDEA_DOC)
@@ -1018,9 +1023,9 @@ def copy_selected_sources() -> pd.DataFrame:
                 )
 
     df = pd.DataFrame(rows)
+    df["source_path"] = df["source_path"].str.replace(str(WORKSPACE), "${WORKSPACE_ROOT}", regex=False)
     df.to_csv(REPO / "manifests" / "SOURCE_MAP_INTERNAL.csv", index=False)
     public = df.copy()
-    public["source_path"] = public["source_path"].str.replace(str(WORKSPACE), "${WORKSPACE_ROOT}", regex=False)
     public.to_csv(REPO / "manifests" / "SOURCE_MAP_PUBLIC.csv", index=False)
     return df
 
@@ -1612,9 +1617,9 @@ def write_tables() -> None:
         "# Archive And Excluded Source Artifacts\n\n" + markdown_table(data["archive_excluded_source_artifacts"]),
         encoding="utf-8",
     )
-    data["source_provenance_map"].to_csv(REPO / "manifests" / "SOURCE_PROVENANCE_MAP.csv", index=False)
     public_source_map = data["source_provenance_map"].copy()
     public_source_map["source_path"] = public_source_map["public_path_alias"]
+    public_source_map.to_csv(REPO / "manifests" / "SOURCE_PROVENANCE_MAP.csv", index=False)
     public_source_map.to_csv(REPO / "manifests" / "SOURCE_PROVENANCE_MAP_PUBLIC.csv", index=False)
     (REPO / "docs" / "SOURCE_PROVENANCE_MAP.md").write_text(
         "# Source Provenance Map\n\n"
@@ -2295,7 +2300,7 @@ def write_docs(source_map: pd.DataFrame | None = None) -> None:
     repos.to_csv(REPO / "manifests" / "source_repositories.csv", index=False)
     (REPO / "docs" / "REPOSITORY_TOPOLOGY.md").write_text(
         "# Repository Topology\n\n"
-        + "Only `/workspace/.git` was detected during this audit pass; `article`, `baseline`, and `data` are directories inside the parent workspace repository rather than independent nested Git repositories.\n\n"
+        + "Only `${WORKSPACE_ROOT}/.git` was detected during this audit pass; `article`, `baseline`, and `data` are directories inside the parent workspace repository rather than independent nested Git repositories.\n\n"
         + markdown_table(repos)
         + "\nSafety decision: the release package is a standalone publishable tree inside the parent repository. No nested `.git` directory was initialized.\n",
         encoding="utf-8",
@@ -2361,7 +2366,7 @@ def write_docs(source_map: pd.DataFrame | None = None) -> None:
 
     (REPO / "docs" / "TRANSFER_EXPERIMENTS.md").write_text(
         "# Transfer Experiments\n\n"
-        "Located transfer diagnostic: `/workspace/baseline/trans_test/e3_to_ppi/`.\n\n"
+        "Located transfer diagnostic: `${WORKSPACE_ROOT}/baseline/trans_test/e3_to_ppi/`.\n\n"
         "The experiment applies trained E3-substrate predictors to DeepGNHV/generic PPI label sets and reports ROC/PRC, positive-call rates, top-k E3/UPS enrichment, and direction asymmetry. It is preserved under `experiments/extended/transfer/e3_to_ppi/` and `results/extended/transfer/`.\n\n"
         "Manuscript role: extended/inconclusive diagnostic only. The external PPI labels do not represent true E3-substrate positives/negatives, so these results should not be elevated into the main claims without a separate protocol decision.\n",
         encoding="utf-8",
@@ -2466,7 +2471,7 @@ def write_docs(source_map: pd.DataFrame | None = None) -> None:
         encoding="utf-8",
     )
     (REPO / "configs" / "paths.local.yaml.example").write_text(
-        "WORKSPACE_ROOT: /workspace\nDATA_ROOT: /workspace/data\nEMBEDDING_ROOT: /workspace/models\nOUTPUT_ROOT: /workspace/article/stage1_preprint/final_manuscript_v0/repo/local_outputs\n",
+        "WORKSPACE_ROOT: /path/to/workspace\nDATA_ROOT: /path/to/workspace/data\nEMBEDDING_ROOT: /path/to/workspace/models\nOUTPUT_ROOT: /path/to/workspace/repo/local_outputs\n",
         encoding="utf-8",
     )
 
@@ -2479,16 +2484,16 @@ def write_docs(source_map: pd.DataFrame | None = None) -> None:
         "```bash\nPYTHON=python3 make all\n```\n\n"
         "Useful individual targets:\n\n"
         "```bash\nmake audit\nmake validate-results\nmake tables\nmake figures\nmake smoke-test\n```\n\n"
-        "The default workflow writes final figures/tables one directory above `repo/`, under `../figures`, `../tables`, and root audit reports. Optional experiment scripts under `experiments/` are archival source snapshots with original workspace paths; they are not the default portable rerun interface.\n\n"
+        "The default workflow writes final figures/tables under `article/figures` and `article/tables`. Set `RELEASE_ROOT=/path/to/output-root` to override this location. Optional experiment scripts under `experiments/` are archival source snapshots with original workspace paths; they are not the default portable rerun interface.\n\n"
         "## Evidence Boundary\n\n"
         "See `docs/CLAIMS_AND_NONCLAIMS.md`, `manifests/CLAIM_EVIDENCE_MATRIX.csv`, and `docs/REPRODUCIBILITY_REPORT.md` before reusing claims.\n",
         encoding="utf-8",
     )
     (REPO / "INIT_REPOSITORY.md").write_text(
-        "# Initializing A Standalone Release Repository\n\n"
-        "`final_manuscript_v0` is currently inside the parent `/workspace` Git repository. To publish `repo/` as a standalone repository, copy `repo/` outside the parent checkout and then run:\n\n"
+        "# Standalone Release Repository\n\n"
+        "This directory is intended to be published as a standalone release repository. If starting from a fresh copied `repo/` tree without Git metadata, initialize it with:\n\n"
         "```bash\ncd repo\ngit init\ngit add .\ngit commit -m 'stage1 baseline decomposition release package'\n```\n\n"
-        "No nested `.git` directory was created during the audit.\n",
+        "The public repository should be pushed from the standalone repo root, not from the larger private workspace checkout.\n",
         encoding="utf-8",
     )
 
@@ -2599,7 +2604,7 @@ All durable outputs for this pass are under `{ROOT}`. The package rebuilds table
 
 ## 2. Repository Topology
 
-See `repo/docs/REPOSITORY_TOPOLOGY.md` and `repo/manifests/source_repositories.csv`. The release package was assembled as a standalone tree inside the parent `/workspace` repository; no nested `.git` directory was initialized.
+See `repo/docs/REPOSITORY_TOPOLOGY.md` and `repo/manifests/source_repositories.csv`. The release package was assembled as a standalone tree inside the parent `${{WORKSPACE_ROOT}}` repository; no nested `.git` directory was initialized.
 
 ## 3. Manuscript Version Audited
 

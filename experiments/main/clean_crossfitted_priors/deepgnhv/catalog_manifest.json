@@ -1,21 +1,21 @@
 {
-  "catalog_loader": "/workspace/baseline/deepgnhv/tasks/full4_lightgbm/code/run_full4_lightgbm.py",
-  "endpoint_ablation_reference": "/workspace/baseline/deepgnhv/tasks/endpoint_ablation_autogluon/code/run_endpoint_ablation_autogluon.py",
+  "catalog_loader": "${WORKSPACE_ROOT}/baseline/deepgnhv/tasks/full4_lightgbm/code/run_full4_lightgbm.py",
+  "endpoint_ablation_reference": "${WORKSPACE_ROOT}/baseline/deepgnhv/tasks/endpoint_ablation_autogluon/code/run_endpoint_ablation_autogluon.py",
   "catalog_files": {
     "train_positive": {
-      "path": "/workspace/DeepGNHV/data/pair_data/VF1/VirusAppear_VF1_Train_positive_list.txt",
+      "path": "${WORKSPACE_ROOT}/DeepGNHV/data/pair_data/VF1/VirusAppear_VF1_Train_positive_list.txt",
       "sha256": "5d24388e2b798565550ddc66592f3e57d962c2c785e22154db861c1ea491b0ec"
     },
     "train_negative": {
-      "path": "/workspace/DeepGNHV/data/pair_data/VF1/VirusAppear_VF1_Train_negative_list.txt",
+      "path": "${WORKSPACE_ROOT}/DeepGNHV/data/pair_data/VF1/VirusAppear_VF1_Train_negative_list.txt",
       "sha256": "748296f7d249d0bc3dbd2d0788671caa305c2c8640ccba30481491043cf6f022"
     },
     "test_positive": {
-      "path": "/workspace/DeepGNHV/data/pair_data/VF1/VirusAppear_VF1_Test_positive_list.txt",
+      "path": "${WORKSPACE_ROOT}/DeepGNHV/data/pair_data/VF1/VirusAppear_VF1_Test_positive_list.txt",
       "sha256": "374987c3d17844d3be678b75930fae152019c839a92227d198d65f71e8ec572c"
     },
     "test_negative": {
-      "path": "/workspace/DeepGNHV/data/pair_data/VF1/VirusAppear_VF1_Test_negative_list.txt",
+      "path": "${WORKSPACE_ROOT}/DeepGNHV/data/pair_data/VF1/VirusAppear_VF1_Test_negative_list.txt",
       "sha256": "2358fa443f3f45aa16e703d5681697ba58846f4187c94a58c18b244b06b70a97"
     }
   },

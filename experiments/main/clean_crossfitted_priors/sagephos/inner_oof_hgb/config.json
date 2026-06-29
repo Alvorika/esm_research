@@ -1,6 +1,6 @@
 {
-  "prepared_rows": "/workspace/baseline/sagephos/outputs/prepared/prepared_rows.parquet",
-  "output_root": "/workspace/outputs/clean_crossfitted_priors/sagephos",
+  "prepared_rows": "${WORKSPACE_ROOT}/baseline/sagephos/outputs/prepared/prepared_rows.parquet",
+  "output_root": "${WORKSPACE_ROOT}/outputs/clean_crossfitted_priors/sagephos",
   "feature_label": "cross_fitted_kinase_substrate_sitewindow_priors",
   "prediction_unit": "kinase-substrate-site/window",
   "variant": "inner_oof",

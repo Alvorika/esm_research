@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import csv
 import json
+import os
 from dataclasses import dataclass, asdict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -17,7 +18,7 @@ from typing import Any
 import pandas as pd
 
 
-ROOT = Path("/workspace")
+ROOT = Path(os.environ.get("WORKSPACE_ROOT", "/workspace"))
 OUT = ROOT / "article/stage1_preprint/final_audit"
 
 META_CLEAN = ROOT / "baseline/mvp/outputs/metaesi_degree_only_clean"
@@ -253,7 +254,7 @@ def add_meta_old_degree(rows: list[EvidenceRow]) -> None:
                 seed_or_fold=r.get("seed", ""),
                 source_file=str(META_OLD_DEGREE),
                 command=str(r.get("command", "")),
-                notes="Superseded by /workspace/baseline/mvp/outputs/metaesi_degree_only_clean/. Older protocol used raw train-derived counts/rates and training rows may include own label in train features.",
+                notes="Superseded by ${WORKSPACE_ROOT}/baseline/mvp/outputs/metaesi_degree_only_clean/. Older protocol used raw train-derived counts/rates and training rows may include own label in train features.",
                 eligibility="archive/superseded",
             )
         )
@@ -665,7 +666,7 @@ def write_summary(path: Path, df: pd.DataFrame) -> None:
         "",
         "## 3. Old Values to Supersede or Archive",
         "",
-        "- `/workspace/baseline/mvp/outputs/stage1_clean_completion/metaesi_degree_only/metrics.csv` is archive/superseded for manuscript use.",
+        "- `${WORKSPACE_ROOT}/baseline/mvp/outputs/stage1_clean_completion/metaesi_degree_only/metrics.csv` is archive/superseded for manuscript use.",
         "",
         "## 4. Controls Still Missing",
         "",

@@ -1,9 +1,9 @@
 # ESM2 Mean-Pooled AutoGluon MVP
 
 ## Setup
-- Dataset: `/workspace/MetaESI/data/human/dataset/dataset.csv`
-- Embedding dir: `/workspace/MetaESI/data/human/esm2`
-- Output dir: `/workspace/baseline/mvp/outputs/esm2_mean_autogluon_2026-06-09-rerun`
+- Dataset: `${WORKSPACE_ROOT}/MetaESI/data/human/dataset/dataset.csv`
+- Embedding dir: `${WORKSPACE_ROOT}/MetaESI/data/human/esm2`
+- Output dir: `${WORKSPACE_ROOT}/baseline/mvp/outputs/esm2_mean_autogluon_2026-06-09-rerun`
 - Seed: `666`
 - Workspace free at start: 75.50 GiB
 - Elapsed: 2586.7 seconds

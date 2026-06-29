@@ -1,7 +1,7 @@
 {
-  "dataset_csv": "/workspace/MetaESI/data/human/dataset/dataset.csv",
-  "embedding_dir": "/workspace/MetaESI/data/human/esm2",
-  "output_dir": "/workspace/baseline/mvp/outputs/esm2_mean_autogluon_2026-06-09-rerun",
+  "dataset_csv": "${WORKSPACE_ROOT}/MetaESI/data/human/dataset/dataset.csv",
+  "embedding_dir": "${WORKSPACE_ROOT}/MetaESI/data/human/esm2",
+  "output_dir": "${WORKSPACE_ROOT}/baseline/mvp/outputs/esm2_mean_autogluon_2026-06-09-rerun",
   "seed": 666,
   "test_size": 0.2,
   "valid_size": 0.1,

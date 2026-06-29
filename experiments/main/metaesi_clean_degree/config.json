@@ -1,8 +1,8 @@
 {
   "experiment": "MetaESI degree-only clean endpoint-frequency rerun",
   "created_at_utc": "2026-06-19T07:38:07.010822+00:00",
-  "source_split_file": "/workspace/baseline/mvp/outputs/esm2_mean_autogluon_2026-06-09/split_assignments.csv",
-  "output_dir": "/workspace/baseline/mvp/outputs/metaesi_degree_only_clean",
+  "source_split_file": "${WORKSPACE_ROOT}/baseline/mvp/outputs/esm2_mean_autogluon_2026-06-09/split_assignments.csv",
+  "output_dir": "${WORKSPACE_ROOT}/baseline/mvp/outputs/metaesi_degree_only_clean",
   "outer_split": "existing MetaESI row split from split_assignments.csv",
   "row_mapping": "row_id is assigned from the explicit row order in source split_assignments.csv and saved in split_manifest.csv",
   "variants": {

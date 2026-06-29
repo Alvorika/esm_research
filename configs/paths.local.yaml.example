@@ -1,4 +1,4 @@
-WORKSPACE_ROOT: /workspace
-DATA_ROOT: /workspace/data
-EMBEDDING_ROOT: /workspace/models
-OUTPUT_ROOT: /workspace/article/stage1_preprint/final_manuscript_v0/repo/local_outputs
+WORKSPACE_ROOT: /path/to/workspace
+DATA_ROOT: /path/to/workspace/data
+EMBEDDING_ROOT: /path/to/workspace/models
+OUTPUT_ROOT: /path/to/workspace/repo/local_outputs

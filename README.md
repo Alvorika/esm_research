@@ -24,7 +24,7 @@ make figures
 make smoke-test
 ```
 
-The default workflow writes final figures/tables one directory above `repo/`, under `../figures`, `../tables`, and root audit reports. Optional experiment scripts under `experiments/` are archival source snapshots with original workspace paths; they are not the default portable rerun interface.
+The default workflow writes final figures/tables under `article/figures` and `article/tables`. Set `RELEASE_ROOT=/path/to/output-root` to override this location. Optional experiment scripts under `experiments/` are archival source snapshots with original workspace paths; they are not the default portable rerun interface.
 
 ## Evidence Boundary
 

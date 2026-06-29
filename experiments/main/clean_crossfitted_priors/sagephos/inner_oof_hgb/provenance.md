@@ -1,6 +1,6 @@
 # SAGEPhos Clean Cross-Fitted Priors Provenance
 
-- Prepared rows: `/workspace/baseline/sagephos/outputs/prepared/prepared_rows.parquet`
+- Prepared rows: `${WORKSPACE_ROOT}/baseline/sagephos/outputs/prepared/prepared_rows.parquet`
 - Feature label: `cross_fitted_kinase_substrate_sitewindow_priors`
 - Prediction unit: kinase-substrate-site/window.
 - Split handling: original `sample_id` and `split` columns from prepared rows were used directly; no row-order inference was used.

@@ -1,8 +1,8 @@
 {
-  "pairs_csv": "/workspace/baseline/mvp/outputs/prepared_dataset_audit/expanded_pairs_1pos_2neg.csv",
-  "whole_pooled_npz": "/workspace/baseline/mvp/outputs/esm2_mean_autogluon_2026-06-09/pooled_protein_embeddings.npz",
-  "e3_hdf5": "/workspace/data/metaesi/features/MetaESI_features_e3_pdb_v6_pae_v6_required.hdf5",
-  "sub_hdf5": "/workspace/data/metaesi/features/MetaESI_features_sub_pdb_v6_pae_v6_required.hdf5",
+  "pairs_csv": "${WORKSPACE_ROOT}/baseline/mvp/outputs/prepared_dataset_audit/expanded_pairs_1pos_2neg.csv",
+  "whole_pooled_npz": "${WORKSPACE_ROOT}/baseline/mvp/outputs/esm2_mean_autogluon_2026-06-09/pooled_protein_embeddings.npz",
+  "e3_hdf5": "${WORKSPACE_ROOT}/data/metaesi/features/MetaESI_features_e3_pdb_v6_pae_v6_required.hdf5",
+  "sub_hdf5": "${WORKSPACE_ROOT}/data/metaesi/features/MetaESI_features_sub_pdb_v6_pae_v6_required.hdf5",
   "pooling": "mean",
   "pair_feature": "[E3, SUB, abs(E3-SUB), E3*SUB]",
   "n_pairs": 7905,

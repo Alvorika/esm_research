@@ -1,8 +1,8 @@
 {
-  "e3_model_run": "/workspace/baseline/mvp/outputs/esm2_mean_autogluon_2026-06-09-rerun",
-  "deepgnhv_pair_root": "/workspace/DeepGNHV/data/pair_data/VF1",
-  "deepgnhv_esm_cache": "/workspace/baseline/deepgnhv/tasks/sequence_mvp/runs/vf1_esm2_mean_linear/feature_cache/esm2_t33_650M_mean_embeddings.npz",
-  "metaesi_dataset": "/workspace/MetaESI/data/human/dataset/dataset.csv",
+  "e3_model_run": "${WORKSPACE_ROOT}/baseline/mvp/outputs/esm2_mean_autogluon_2026-06-09-rerun",
+  "deepgnhv_pair_root": "${WORKSPACE_ROOT}/DeepGNHV/data/pair_data/VF1",
+  "deepgnhv_esm_cache": "${WORKSPACE_ROOT}/baseline/deepgnhv/tasks/sequence_mvp/runs/vf1_esm2_mean_linear/feature_cache/esm2_t33_650M_mean_embeddings.npz",
+  "metaesi_dataset": "${WORKSPACE_ROOT}/MetaESI/data/human/dataset/dataset.csv",
   "datasets": [
     "Test",
     "C1Virus",

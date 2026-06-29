@@ -1,9 +1,9 @@
 {
-  "pairs_csv": "/workspace/baseline/mvp/outputs/prepared_dataset_audit/expanded_pairs_1pos_2neg.csv",
-  "counts_csv": "/workspace/baseline/mvp/outputs/gard_selected_pooling_baseline_pdb_v6_pae_v6_required/gard_selected_residue_counts.csv",
-  "gard_pooled_npz": "/workspace/baseline/mvp/outputs/gard_selected_pooling_baseline_pdb_v6_pae_v6_required/pooled_gard_embeddings.npz",
-  "whole_pooled_npz": "/workspace/baseline/mvp/outputs/esm2_mean_autogluon_2026-06-09/pooled_protein_embeddings.npz",
-  "esm_dir": "/workspace/MetaESI/data/human/esm2",
+  "pairs_csv": "${WORKSPACE_ROOT}/baseline/mvp/outputs/prepared_dataset_audit/expanded_pairs_1pos_2neg.csv",
+  "counts_csv": "${WORKSPACE_ROOT}/baseline/mvp/outputs/gard_selected_pooling_baseline_pdb_v6_pae_v6_required/gard_selected_residue_counts.csv",
+  "gard_pooled_npz": "${WORKSPACE_ROOT}/baseline/mvp/outputs/gard_selected_pooling_baseline_pdb_v6_pae_v6_required/pooled_gard_embeddings.npz",
+  "whole_pooled_npz": "${WORKSPACE_ROOT}/baseline/mvp/outputs/esm2_mean_autogluon_2026-06-09/pooled_protein_embeddings.npz",
+  "esm_dir": "${WORKSPACE_ROOT}/MetaESI/data/human/esm2",
   "modes": [
     "random_e3",
     "random_sub",

@@ -1,8 +1,8 @@
 # loo_lr Provenance
 
-- DeepGNHV directory: `/workspace/DeepGNHV`
-- Catalog loader: `/workspace/baseline/deepgnhv/tasks/full4_lightgbm/code/run_full4_lightgbm.py` function `load_pair_catalogs`.
-- Endpoint ablation reference inspected: `/workspace/baseline/deepgnhv/tasks/endpoint_ablation_autogluon/code/run_endpoint_ablation_autogluon.py`.
+- DeepGNHV directory: `${WORKSPACE_ROOT}/DeepGNHV`
+- Catalog loader: `${WORKSPACE_ROOT}/baseline/deepgnhv/tasks/full4_lightgbm/code/run_full4_lightgbm.py` function `load_pair_catalogs`.
+- Endpoint ablation reference inspected: `${WORKSPACE_ROOT}/baseline/deepgnhv/tasks/endpoint_ablation_autogluon/code/run_endpoint_ablation_autogluon.py`.
 - Catalog row order: loader appends train positives then train negatives; test positives then test negatives.
 - Saved split assignment: not found by pre-run search; used legacy validation split.
 - Validation split: `train_test_split(test_size=0.1, stratify=y, random_state=42)` on the outer-train catalog rows.
