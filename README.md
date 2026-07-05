@@ -2,6 +2,8 @@
 
 This repository rebuilds the manuscript tables, figures, manifests, and validation reports from source-backed canonical audit tables. It does not retrain models or regenerate pLM embeddings by default.
 
+[Article](https://doi.org/10.64898/2026.06.28.735130)
+
 ## Quick Start
 
 ```bash
