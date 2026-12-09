@@ -1,0 +1,1890 @@
+Running sagephos | kin_sub | autogluon
+No automl models specified, running default baseline models LR, RF, GBM, XGB, NN_TORCH.
+Verbosity: 2 (Standard Logging)
+=================== System Info ===================
+AutoGluon Version:  1.6.3
+Python Version:     3.12.13
+Operating System:   Linux
+Platform Machine:   x86_64
+Platform Version:   #147-Ubuntu SMP Sat Mar 15 15:53:30 UTC 2025
+CPU Count:          48
+Pytorch Version:    2.10.0+cu128
+CUDA Version:       12.8
+GPU Memory:         GPU 0: 23.53/23.53 GB | GPU 1: 23.53/23.53 GB
+Total GPU Memory:   Free: 47.05 GB, Allocated: 0.00 GB, Total: 47.05 GB
+GPU Count:          2
+Memory Avail:       29.69 GB / 62.61 GB (47.4%)
+Disk Space Avail:   72.21 GB / 786.88 GB (9.2%)
+===================================================
+Presets specified: ['medium_quality']
+Warning: Training may take a very long time because `time_limit` was not specified and `train_data` is large (23497 samples, 240.99 MB).
+	Consider setting `time_limit` to ensure training finishes within an expected duration or experiment with a small portion of `train_data` to identify an ideal `presets` and `hyperparameters` configuration.
+Beginning AutoGluon training ...
+AutoGluon will save models to "/workspace/handcraft/data/11_sagephos_benchmarks/autogluon_models/20261203_120635_514447/fold_0"
+Train Data Rows:    23497
+Train Data Columns: 2560
+Label Column:       target
+Problem Type:       binary
+Preprocessing data...
+Selected class <--> label mapping:  class 1 = 1, class 0 = 0
+Using Feature Generators to preprocess the data ...
+Fitting AutoMLPipelineFeatureGenerator...
+	Available Memory:                    30529.39 MB
+	Train Data (Original)  Memory Usage: 229.46 MB (0.8% of available memory)
+	Inferring data type of each feature based on column values. Set feature_metadata_in to manually specify special dtypes of the features.
+	Stage 1 Generators:
+		Fitting AsTypeFeatureGenerator...
+	Stage 2 Generators:
+		Fitting FillNaFeatureGenerator...
+	Stage 3 Generators:
+		Fitting IdentityFeatureGenerator...
+	Stage 4 Generators:
+		Fitting DropUniqueFeatureGenerator...
+	Stage 5 Generators:
+		Fitting DropDuplicatesFeatureGenerator...
+	Types of features in original data (raw dtype, special dtypes):
+		('float', []) : 2560 | ['kin_emb_dim_0', 'kin_emb_dim_1', 'kin_emb_dim_2', 'kin_emb_dim_3', 'kin_emb_dim_4', ...]
+	Types of features in processed data (raw dtype, special dtypes):
+		('float', []) : 2560 | ['kin_emb_dim_0', 'kin_emb_dim_1', 'kin_emb_dim_2', 'kin_emb_dim_3', 'kin_emb_dim_4', ...]
+	11.2s = Fit runtime
+	2560 features in original data used to generate 2560 features in processed data.
+	Train Data (Processed) Memory Usage: 229.46 MB (0.8% of available memory)
+Data preprocessing and feature engineering runtime = 14.0s ...
+AutoGluon will gauge predictive performance using evaluation metric: 'roc_auc'
+	This metric expects predicted probabilities rather than predicted class labels, so you'll need to use predict_proba() instead of predict()
+	To change this, specify the eval_metric parameter of Predictor()
+Automatically generating train/validation split with holdout_frac=0.1, Train Rows: 21147, Val Rows: 2350
+User-specified model hyperparameters to be fit:
+{
+	'LR': [{}],
+	'RF': [{'criterion': 'entropy'}],
+	'GBM': [{}],
+	'XGB': [{}],
+	'NN_TORCH': [{}],
+}
+Fitting 5 L1 models, fit_strategy="sequential" ...
+Fitting model: LightGBM ...
+	Fitting with cpus=24, gpus=0, mem=1.6/29.4 GB
+	0.7591	 = Validation score   (roc_auc)
+	32.59s	 = Training   runtime
+	0.03s	 = Validation runtime
+Fitting model: RandomForest ...
+	Fitting with cpus=48, gpus=0, mem=0.9/28.2 GB
+	0.7419	 = Validation score   (roc_auc)
+	11.71s	 = Training   runtime
+	0.33s	 = Validation runtime
+Fitting model: XGBoost ...
+	Fitting with cpus=24, gpus=0, mem=2.5/28.0 GB
+	0.7606	 = Validation score   (roc_auc)
+	61.25s	 = Training   runtime
+	0.21s	 = Validation runtime
+Fitting model: LinearModel ...
+	Fitting with cpus=48, gpus=0, mem=3.0/27.9 GB
+/workspace/handcraft/.venv/lib/python3.12/site-packages/sklearn/linear_model/_logistic.py:1435: FutureWarning: 'n_jobs' has no effect since 1.8 and will be removed in 1.10. You provided 'n_jobs=48', please leave it unspecified.
+  warnings.warn(msg, category=FutureWarning)
+	0.5961	 = Validation score   (roc_auc)
+	47.74s	 = Training   runtime
+	0.18s	 = Validation runtime
+Fitting model: NeuralNetTorch ...
+	Fitting with cpus=24, gpus=0, mem=1.0/28.1 GB
+	0.7589	 = Validation score   (roc_auc)
+	93.11s	 = Training   runtime
+	0.14s	 = Validation runtime
+Fitting model: WeightedEnsemble_L2 ...
+	Fitting 1 model on all data | Fitting with cpus=48, gpus=0, mem=0.0/27.8 GB
+	Ensemble Weights: {'XGBoost': 0.389, 'NeuralNetTorch': 0.389, 'LightGBM': 0.222}
+	0.7752	 = Validation score   (roc_auc)
+	0.05s	 = Training   runtime
+	0.0s	 = Validation runtime
+AutoGluon training complete, total runtime = 262.67s ... Best model: WeightedEnsemble_L2 | Estimated inference throughput: 6049.1 rows/s (2350 batch size)
+TabularPredictor saved. To load, use: predictor = TabularPredictor.load("/workspace/handcraft/data/11_sagephos_benchmarks/autogluon_models/20261203_120635_514447/fold_0")
+Verbosity: 2 (Standard Logging)
+=================== System Info ===================
+AutoGluon Version:  1.6.3
+Python Version:     3.12.13
+Operating System:   Linux
+Platform Machine:   x86_64
+Platform Version:   #147-Ubuntu SMP Sat Mar 15 15:53:30 UTC 2025
+CPU Count:          48
+Pytorch Version:    2.10.0+cu128
+CUDA Version:       12.8
+GPU Memory:         GPU 0: 23.53/23.53 GB | GPU 1: 23.53/23.53 GB
+Total GPU Memory:   Free: 47.05 GB, Allocated: 0.00 GB, Total: 47.05 GB
+GPU Count:          2
+Memory Avail:       28.55 GB / 62.61 GB (45.6%)
+Disk Space Avail:   71.84 GB / 786.88 GB (9.1%)
+===================================================
+Presets specified: ['medium_quality']
+Warning: Training may take a very long time because `time_limit` was not specified and `train_data` is large (23497 samples, 240.99 MB).
+	Consider setting `time_limit` to ensure training finishes within an expected duration or experiment with a small portion of `train_data` to identify an ideal `presets` and `hyperparameters` configuration.
+Beginning AutoGluon training ...
+AutoGluon will save models to "/workspace/handcraft/data/11_sagephos_benchmarks/autogluon_models/20261203_120635_514447/fold_1"
+Train Data Rows:    23497
+Train Data Columns: 2560
+Label Column:       target
+Problem Type:       binary
+Preprocessing data...
+Selected class <--> label mapping:  class 1 = 1, class 0 = 0
+Using Feature Generators to preprocess the data ...
+Fitting AutoMLPipelineFeatureGenerator...
+	Available Memory:                    29368.20 MB
+	Train Data (Original)  Memory Usage: 229.46 MB (0.8% of available memory)
+	Inferring data type of each feature based on column values. Set feature_metadata_in to manually specify special dtypes of the features.
+	Stage 1 Generators:
+		Fitting AsTypeFeatureGenerator...
+	Stage 2 Generators:
+		Fitting FillNaFeatureGenerator...
+	Stage 3 Generators:
+		Fitting IdentityFeatureGenerator...
+	Stage 4 Generators:
+		Fitting DropUniqueFeatureGenerator...
+	Stage 5 Generators:
+		Fitting DropDuplicatesFeatureGenerator...
+	Types of features in original data (raw dtype, special dtypes):
+		('float', []) : 2560 | ['kin_emb_dim_0', 'kin_emb_dim_1', 'kin_emb_dim_2', 'kin_emb_dim_3', 'kin_emb_dim_4', ...]
+	Types of features in processed data (raw dtype, special dtypes):
+		('float', []) : 2560 | ['kin_emb_dim_0', 'kin_emb_dim_1', 'kin_emb_dim_2', 'kin_emb_dim_3', 'kin_emb_dim_4', ...]
+	12.1s = Fit runtime
+	2560 features in original data used to generate 2560 features in processed data.
+	Train Data (Processed) Memory Usage: 229.46 MB (0.8% of available memory)
+Data preprocessing and feature engineering runtime = 13.2s ...
+AutoGluon will gauge predictive performance using evaluation metric: 'roc_auc'
+	This metric expects predicted probabilities rather than predicted class labels, so you'll need to use predict_proba() instead of predict()
+	To change this, specify the eval_metric parameter of Predictor()
+Automatically generating train/validation split with holdout_frac=0.1, Train Rows: 21147, Val Rows: 2350
+User-specified model hyperparameters to be fit:
+{
+	'LR': [{}],
+	'RF': [{'criterion': 'entropy'}],
+	'GBM': [{}],
+	'XGB': [{}],
+	'NN_TORCH': [{}],
+}
+Fitting 5 L1 models, fit_strategy="sequential" ...
+Fitting model: LightGBM ...
+	Fitting with cpus=24, gpus=0, mem=1.6/28.5 GB
+	0.7701	 = Validation score   (roc_auc)
+	32.11s	 = Training   runtime
+	0.01s	 = Validation runtime
+Fitting model: RandomForest ...
+	Fitting with cpus=48, gpus=0, mem=0.9/28.4 GB
+	0.7398	 = Validation score   (roc_auc)
+	13.14s	 = Training   runtime
+	0.31s	 = Validation runtime
+Fitting model: XGBoost ...
+	Fitting with cpus=24, gpus=0, mem=2.5/28.4 GB
+	0.7665	 = Validation score   (roc_auc)
+	68.37s	 = Training   runtime
+	0.18s	 = Validation runtime
+Fitting model: LinearModel ...
+	Fitting with cpus=48, gpus=0, mem=3.0/28.0 GB
+/workspace/handcraft/.venv/lib/python3.12/site-packages/sklearn/linear_model/_logistic.py:1435: FutureWarning: 'n_jobs' has no effect since 1.8 and will be removed in 1.10. You provided 'n_jobs=48', please leave it unspecified.
+  warnings.warn(msg, category=FutureWarning)
+	0.6031	 = Validation score   (roc_auc)
+	54.74s	 = Training   runtime
+	0.13s	 = Validation runtime
+Fitting model: NeuralNetTorch ...
+	Fitting with cpus=24, gpus=0, mem=1.0/28.0 GB
+	0.7741	 = Validation score   (roc_auc)
+	167.25s	 = Training   runtime
+	0.14s	 = Validation runtime
+Fitting model: WeightedEnsemble_L2 ...
+	Fitting 1 model on all data | Fitting with cpus=48, gpus=0, mem=0.0/26.6 GB
+	Ensemble Weights: {'LightGBM': 0.385, 'NeuralNetTorch': 0.385, 'XGBoost': 0.231}
+	0.7859	 = Validation score   (roc_auc)
+	0.04s	 = Training   runtime
+	0.0s	 = Validation runtime
+AutoGluon training complete, total runtime = 350.86s ... Best model: WeightedEnsemble_L2 | Estimated inference throughput: 7106.7 rows/s (2350 batch size)
+TabularPredictor saved. To load, use: predictor = TabularPredictor.load("/workspace/handcraft/data/11_sagephos_benchmarks/autogluon_models/20261203_120635_514447/fold_1")
+Verbosity: 2 (Standard Logging)
+=================== System Info ===================
+AutoGluon Version:  1.6.3
+Python Version:     3.12.13
+Operating System:   Linux
+Platform Machine:   x86_64
+Platform Version:   #147-Ubuntu SMP Sat Mar 15 15:53:30 UTC 2025
+CPU Count:          48
+Pytorch Version:    2.10.0+cu128
+CUDA Version:       12.8
+GPU Memory:         GPU 0: 23.53/23.53 GB | GPU 1: 23.53/23.53 GB
+Total GPU Memory:   Free: 47.05 GB, Allocated: 0.00 GB, Total: 47.05 GB
+GPU Count:          2
+Memory Avail:       26.88 GB / 62.61 GB (42.9%)
+Disk Space Avail:   71.47 GB / 786.88 GB (9.1%)
+===================================================
+Presets specified: ['medium_quality']
+Warning: Training may take a very long time because `time_limit` was not specified and `train_data` is large (23498 samples, 241.0 MB).
+	Consider setting `time_limit` to ensure training finishes within an expected duration or experiment with a small portion of `train_data` to identify an ideal `presets` and `hyperparameters` configuration.
+Beginning AutoGluon training ...
+AutoGluon will save models to "/workspace/handcraft/data/11_sagephos_benchmarks/autogluon_models/20261203_120635_514447/fold_2"
+Train Data Rows:    23498
+Train Data Columns: 2560
+Label Column:       target
+Problem Type:       binary
+Preprocessing data...
+Selected class <--> label mapping:  class 1 = 1, class 0 = 0
+Using Feature Generators to preprocess the data ...
+Fitting AutoMLPipelineFeatureGenerator...
+	Available Memory:                    27519.60 MB
+	Train Data (Original)  Memory Usage: 229.47 MB (0.8% of available memory)
+	Inferring data type of each feature based on column values. Set feature_metadata_in to manually specify special dtypes of the features.
+	Stage 1 Generators:
+		Fitting AsTypeFeatureGenerator...
+	Stage 2 Generators:
+		Fitting FillNaFeatureGenerator...
+	Stage 3 Generators:
+		Fitting IdentityFeatureGenerator...
+	Stage 4 Generators:
+		Fitting DropUniqueFeatureGenerator...
+	Stage 5 Generators:
+		Fitting DropDuplicatesFeatureGenerator...
+	Types of features in original data (raw dtype, special dtypes):
+		('float', []) : 2560 | ['kin_emb_dim_0', 'kin_emb_dim_1', 'kin_emb_dim_2', 'kin_emb_dim_3', 'kin_emb_dim_4', ...]
+	Types of features in processed data (raw dtype, special dtypes):
+		('float', []) : 2560 | ['kin_emb_dim_0', 'kin_emb_dim_1', 'kin_emb_dim_2', 'kin_emb_dim_3', 'kin_emb_dim_4', ...]
+	9.1s = Fit runtime
+	2560 features in original data used to generate 2560 features in processed data.
+	Train Data (Processed) Memory Usage: 229.47 MB (0.8% of available memory)
+Data preprocessing and feature engineering runtime = 9.79s ...
+AutoGluon will gauge predictive performance using evaluation metric: 'roc_auc'
+	This metric expects predicted probabilities rather than predicted class labels, so you'll need to use predict_proba() instead of predict()
+	To change this, specify the eval_metric parameter of Predictor()
+Automatically generating train/validation split with holdout_frac=0.1, Train Rows: 21148, Val Rows: 2350
+User-specified model hyperparameters to be fit:
+{
+	'LR': [{}],
+	'RF': [{'criterion': 'entropy'}],
+	'GBM': [{}],
+	'XGB': [{}],
+	'NN_TORCH': [{}],
+}
+Fitting 5 L1 models, fit_strategy="sequential" ...
+Fitting model: LightGBM ...
+	Fitting with cpus=24, gpus=0, mem=1.6/26.5 GB
+	0.7545	 = Validation score   (roc_auc)
+	30.05s	 = Training   runtime
+	0.03s	 = Validation runtime
+Fitting model: RandomForest ...
+	Fitting with cpus=48, gpus=0, mem=0.9/26.5 GB
+	0.7334	 = Validation score   (roc_auc)
+	12.85s	 = Training   runtime
+	0.33s	 = Validation runtime
+Fitting model: XGBoost ...
+	Fitting with cpus=24, gpus=0, mem=2.5/26.5 GB
+	0.7472	 = Validation score   (roc_auc)
+	65.77s	 = Training   runtime
+	0.22s	 = Validation runtime
+Fitting model: LinearModel ...
+	Fitting with cpus=48, gpus=0, mem=3.0/26.8 GB
+/workspace/handcraft/.venv/lib/python3.12/site-packages/sklearn/linear_model/_logistic.py:1435: FutureWarning: 'n_jobs' has no effect since 1.8 and will be removed in 1.10. You provided 'n_jobs=48', please leave it unspecified.
+  warnings.warn(msg, category=FutureWarning)
+	0.5872	 = Validation score   (roc_auc)
+	60.17s	 = Training   runtime
+	0.16s	 = Validation runtime
+Fitting model: NeuralNetTorch ...
+	Fitting with cpus=24, gpus=0, mem=1.0/26.4 GB
+	0.7648	 = Validation score   (roc_auc)
+	74.95s	 = Training   runtime
+	0.14s	 = Validation runtime
+Fitting model: WeightedEnsemble_L2 ...
+	Fitting 1 model on all data | Fitting with cpus=48, gpus=0, mem=0.0/26.1 GB
+	Ensemble Weights: {'NeuralNetTorch': 0.5, 'LightGBM': 0.389, 'RandomForest': 0.111}
+	0.7756	 = Validation score   (roc_auc)
+	0.05s	 = Training   runtime
+	0.0s	 = Validation runtime
+AutoGluon training complete, total runtime = 255.48s ... Best model: WeightedEnsemble_L2 | Estimated inference throughput: 4631.1 rows/s (2350 batch size)
+TabularPredictor saved. To load, use: predictor = TabularPredictor.load("/workspace/handcraft/data/11_sagephos_benchmarks/autogluon_models/20261203_120635_514447/fold_2")
+Verbosity: 2 (Standard Logging)
+=================== System Info ===================
+AutoGluon Version:  1.6.3
+Python Version:     3.12.13
+Operating System:   Linux
+Platform Machine:   x86_64
+Platform Version:   #147-Ubuntu SMP Sat Mar 15 15:53:30 UTC 2025
+CPU Count:          48
+Pytorch Version:    2.10.0+cu128
+CUDA Version:       12.8
+GPU Memory:         GPU 0: 23.53/23.53 GB | GPU 1: 23.53/23.53 GB
+Total GPU Memory:   Free: 47.05 GB, Allocated: 0.00 GB, Total: 47.05 GB
+GPU Count:          2
+Memory Avail:       26.57 GB / 62.61 GB (42.4%)
+Disk Space Avail:   71.10 GB / 786.88 GB (9.0%)
+===================================================
+Presets specified: ['medium_quality']
+Warning: Training may take a very long time because `time_limit` was not specified and `train_data` is large (23498 samples, 241.0 MB).
+	Consider setting `time_limit` to ensure training finishes within an expected duration or experiment with a small portion of `train_data` to identify an ideal `presets` and `hyperparameters` configuration.
+Beginning AutoGluon training ...
+AutoGluon will save models to "/workspace/handcraft/data/11_sagephos_benchmarks/autogluon_models/20261203_120635_514447/fold_3"
+Train Data Rows:    23498
+Train Data Columns: 2560
+Label Column:       target
+Problem Type:       binary
+Preprocessing data...
+Selected class <--> label mapping:  class 1 = 1, class 0 = 0
+Using Feature Generators to preprocess the data ...
+Fitting AutoMLPipelineFeatureGenerator...
+	Available Memory:                    27418.26 MB
+	Train Data (Original)  Memory Usage: 229.47 MB (0.8% of available memory)
+	Inferring data type of each feature based on column values. Set feature_metadata_in to manually specify special dtypes of the features.
+	Stage 1 Generators:
+		Fitting AsTypeFeatureGenerator...
+	Stage 2 Generators:
+		Fitting FillNaFeatureGenerator...
+	Stage 3 Generators:
+		Fitting IdentityFeatureGenerator...
+	Stage 4 Generators:
+		Fitting DropUniqueFeatureGenerator...
+	Stage 5 Generators:
+		Fitting DropDuplicatesFeatureGenerator...
+	Types of features in original data (raw dtype, special dtypes):
+		('float', []) : 2560 | ['kin_emb_dim_0', 'kin_emb_dim_1', 'kin_emb_dim_2', 'kin_emb_dim_3', 'kin_emb_dim_4', ...]
+	Types of features in processed data (raw dtype, special dtypes):
+		('float', []) : 2560 | ['kin_emb_dim_0', 'kin_emb_dim_1', 'kin_emb_dim_2', 'kin_emb_dim_3', 'kin_emb_dim_4', ...]
+	10.1s = Fit runtime
+	2560 features in original data used to generate 2560 features in processed data.
+	Train Data (Processed) Memory Usage: 229.47 MB (0.8% of available memory)
+Data preprocessing and feature engineering runtime = 10.37s ...
+AutoGluon will gauge predictive performance using evaluation metric: 'roc_auc'
+	This metric expects predicted probabilities rather than predicted class labels, so you'll need to use predict_proba() instead of predict()
+	To change this, specify the eval_metric parameter of Predictor()
+Automatically generating train/validation split with holdout_frac=0.1, Train Rows: 21148, Val Rows: 2350
+User-specified model hyperparameters to be fit:
+{
+	'LR': [{}],
+	'RF': [{'criterion': 'entropy'}],
+	'GBM': [{}],
+	'XGB': [{}],
+	'NN_TORCH': [{}],
+}
+Fitting 5 L1 models, fit_strategy="sequential" ...
+Fitting model: LightGBM ...
+	Fitting with cpus=24, gpus=0, mem=1.6/26.5 GB
+	0.7642	 = Validation score   (roc_auc)
+	33.92s	 = Training   runtime
+	0.01s	 = Validation runtime
+Fitting model: RandomForest ...
+	Fitting with cpus=48, gpus=0, mem=0.9/25.8 GB
+	0.7432	 = Validation score   (roc_auc)
+	11.72s	 = Training   runtime
+	0.33s	 = Validation runtime
+Fitting model: XGBoost ...
+	Fitting with cpus=24, gpus=0, mem=2.5/25.8 GB
+	0.7653	 = Validation score   (roc_auc)
+	66.87s	 = Training   runtime
+	0.22s	 = Validation runtime
+Fitting model: LinearModel ...
+	Fitting with cpus=48, gpus=0, mem=3.0/25.5 GB
+/workspace/handcraft/.venv/lib/python3.12/site-packages/sklearn/linear_model/_logistic.py:1435: FutureWarning: 'n_jobs' has no effect since 1.8 and will be removed in 1.10. You provided 'n_jobs=48', please leave it unspecified.
+  warnings.warn(msg, category=FutureWarning)
+	0.5954	 = Validation score   (roc_auc)
+	57.41s	 = Training   runtime
+	0.19s	 = Validation runtime
+Fitting model: NeuralNetTorch ...
+	Fitting with cpus=24, gpus=0, mem=1.0/25.4 GB
+	0.7765	 = Validation score   (roc_auc)
+	60.22s	 = Training   runtime
+	0.13s	 = Validation runtime
+Fitting model: WeightedEnsemble_L2 ...
+	Fitting 1 model on all data | Fitting with cpus=48, gpus=0, mem=0.0/25.1 GB
+	Ensemble Weights: {'NeuralNetTorch': 0.5, 'XGBoost': 0.214, 'LightGBM': 0.143, 'RandomForest': 0.143}
+	0.7885	 = Validation score   (roc_auc)
+	0.04s	 = Training   runtime
+	0.0s	 = Validation runtime
+AutoGluon training complete, total runtime = 242.0s ... Best model: WeightedEnsemble_L2 | Estimated inference throughput: 3369.1 rows/s (2350 batch size)
+TabularPredictor saved. To load, use: predictor = TabularPredictor.load("/workspace/handcraft/data/11_sagephos_benchmarks/autogluon_models/20261203_120635_514447/fold_3")
+Verbosity: 2 (Standard Logging)
+=================== System Info ===================
+AutoGluon Version:  1.6.3
+Python Version:     3.12.13
+Operating System:   Linux
+Platform Machine:   x86_64
+Platform Version:   #147-Ubuntu SMP Sat Mar 15 15:53:30 UTC 2025
+CPU Count:          48
+Pytorch Version:    2.10.0+cu128
+CUDA Version:       12.8
+GPU Memory:         GPU 0: 23.53/23.53 GB | GPU 1: 23.53/23.53 GB
+Total GPU Memory:   Free: 47.05 GB, Allocated: 0.00 GB, Total: 47.05 GB
+GPU Count:          2
+Memory Avail:       25.10 GB / 62.61 GB (40.1%)
+Disk Space Avail:   70.74 GB / 786.88 GB (9.0%)
+===================================================
+Presets specified: ['medium_quality']
+Warning: Training may take a very long time because `time_limit` was not specified and `train_data` is large (23498 samples, 241.0 MB).
+	Consider setting `time_limit` to ensure training finishes within an expected duration or experiment with a small portion of `train_data` to identify an ideal `presets` and `hyperparameters` configuration.
+Beginning AutoGluon training ...
+AutoGluon will save models to "/workspace/handcraft/data/11_sagephos_benchmarks/autogluon_models/20261203_120635_514447/fold_4"
+Train Data Rows:    23498
+Train Data Columns: 2560
+Label Column:       target
+Problem Type:       binary
+Preprocessing data...
+Selected class <--> label mapping:  class 1 = 1, class 0 = 0
+Using Feature Generators to preprocess the data ...
+Fitting AutoMLPipelineFeatureGenerator...
+	Available Memory:                    26739.42 MB
+	Train Data (Original)  Memory Usage: 229.47 MB (0.9% of available memory)
+	Inferring data type of each feature based on column values. Set feature_metadata_in to manually specify special dtypes of the features.
+	Stage 1 Generators:
+		Fitting AsTypeFeatureGenerator...
+	Stage 2 Generators:
+		Fitting FillNaFeatureGenerator...
+	Stage 3 Generators:
+		Fitting IdentityFeatureGenerator...
+	Stage 4 Generators:
+		Fitting DropUniqueFeatureGenerator...
+	Stage 5 Generators:
+		Fitting DropDuplicatesFeatureGenerator...
+	Types of features in original data (raw dtype, special dtypes):
+		('float', []) : 2560 | ['kin_emb_dim_0', 'kin_emb_dim_1', 'kin_emb_dim_2', 'kin_emb_dim_3', 'kin_emb_dim_4', ...]
+	Types of features in processed data (raw dtype, special dtypes):
+		('float', []) : 2560 | ['kin_emb_dim_0', 'kin_emb_dim_1', 'kin_emb_dim_2', 'kin_emb_dim_3', 'kin_emb_dim_4', ...]
+	11.8s = Fit runtime
+	2560 features in original data used to generate 2560 features in processed data.
+	Train Data (Processed) Memory Usage: 229.47 MB (0.9% of available memory)
+Data preprocessing and feature engineering runtime = 11.97s ...
+AutoGluon will gauge predictive performance using evaluation metric: 'roc_auc'
+	This metric expects predicted probabilities rather than predicted class labels, so you'll need to use predict_proba() instead of predict()
+	To change this, specify the eval_metric parameter of Predictor()
+Automatically generating train/validation split with holdout_frac=0.1, Train Rows: 21148, Val Rows: 2350
+User-specified model hyperparameters to be fit:
+{
+	'LR': [{}],
+	'RF': [{'criterion': 'entropy'}],
+	'GBM': [{}],
+	'XGB': [{}],
+	'NN_TORCH': [{}],
+}
+Fitting 5 L1 models, fit_strategy="sequential" ...
+Fitting model: LightGBM ...
+	Fitting with cpus=24, gpus=0, mem=1.6/26.0 GB
+	0.7491	 = Validation score   (roc_auc)
+	33.31s	 = Training   runtime
+	0.04s	 = Validation runtime
+Fitting model: RandomForest ...
+	Fitting with cpus=48, gpus=0, mem=0.9/25.0 GB
+	0.7273	 = Validation score   (roc_auc)
+	11.68s	 = Training   runtime
+	0.33s	 = Validation runtime
+Fitting model: XGBoost ...
+	Fitting with cpus=24, gpus=0, mem=2.5/24.9 GB
+	0.7467	 = Validation score   (roc_auc)
+	61.44s	 = Training   runtime
+	0.25s	 = Validation runtime
+Fitting model: LinearModel ...
+	Fitting with cpus=48, gpus=0, mem=3.0/24.4 GB
+/workspace/handcraft/.venv/lib/python3.12/site-packages/sklearn/linear_model/_logistic.py:1435: FutureWarning: 'n_jobs' has no effect since 1.8 and will be removed in 1.10. You provided 'n_jobs=48', please leave it unspecified.
+  warnings.warn(msg, category=FutureWarning)
+	0.5859	 = Validation score   (roc_auc)
+	51.43s	 = Training   runtime
+	0.17s	 = Validation runtime
+Fitting model: NeuralNetTorch ...
+	Fitting with cpus=24, gpus=0, mem=1.0/24.4 GB
+	0.7603	 = Validation score   (roc_auc)
+	56.95s	 = Training   runtime
+	0.14s	 = Validation runtime
+Fitting model: WeightedEnsemble_L2 ...
+	Fitting 1 model on all data | Fitting with cpus=48, gpus=0, mem=0.0/24.7 GB
+	Ensemble Weights: {'NeuralNetTorch': 0.476, 'XGBoost': 0.238, 'LightGBM': 0.19, 'RandomForest': 0.095}
+	0.7704	 = Validation score   (roc_auc)
+	0.04s	 = Training   runtime
+	0.0s	 = Validation runtime
+AutoGluon training complete, total runtime = 228.32s ... Best model: WeightedEnsemble_L2 | Estimated inference throughput: 3111.5 rows/s (2350 batch size)
+TabularPredictor saved. To load, use: predictor = TabularPredictor.load("/workspace/handcraft/data/11_sagephos_benchmarks/autogluon_models/20261203_120635_514447/fold_4")
+Verbosity: 2 (Standard Logging)
+=================== System Info ===================
+AutoGluon Version:  1.6.3
+Python Version:     3.12.13
+Operating System:   Linux
+Platform Machine:   x86_64
+Platform Version:   #147-Ubuntu SMP Sat Mar 15 15:53:30 UTC 2025
+CPU Count:          48
+Pytorch Version:    2.10.0+cu128
+CUDA Version:       12.8
+GPU Memory:         GPU 0: 23.53/23.53 GB | GPU 1: 23.53/23.53 GB
+Total GPU Memory:   Free: 47.05 GB, Allocated: 0.00 GB, Total: 47.05 GB
+GPU Count:          2
+Memory Avail:       24.66 GB / 62.61 GB (39.4%)
+Disk Space Avail:   70.37 GB / 786.88 GB (8.9%)
+===================================================
+Presets specified: ['medium_quality']
+Warning: Training may take a very long time because `time_limit` was not specified and `train_data` is large (29372 samples, 301.24 MB).
+	Consider setting `time_limit` to ensure training finishes within an expected duration or experiment with a small portion of `train_data` to identify an ideal `presets` and `hyperparameters` configuration.
+Beginning AutoGluon training ...
+AutoGluon will save models to "/workspace/handcraft/data/11_sagephos_benchmarks/autogluon_models/20261203_120635_514447/final"
+Train Data Rows:    29372
+Train Data Columns: 2560
+Tuning Data Rows:    3671
+Tuning Data Columns: 2560
+Label Column:       target
+Problem Type:       binary
+Preprocessing data...
+Selected class <--> label mapping:  class 1 = 1, class 0 = 0
+Using Feature Generators to preprocess the data ...
+Fitting AutoMLPipelineFeatureGenerator...
+	Available Memory:                    25688.41 MB
+	Train Data (Original)  Memory Usage: 322.69 MB (1.3% of available memory)
+	Inferring data type of each feature based on column values. Set feature_metadata_in to manually specify special dtypes of the features.
+	Stage 1 Generators:
+		Fitting AsTypeFeatureGenerator...
+	Stage 2 Generators:
+		Fitting FillNaFeatureGenerator...
+	Stage 3 Generators:
+		Fitting IdentityFeatureGenerator...
+	Stage 4 Generators:
+		Fitting DropUniqueFeatureGenerator...
+	Stage 5 Generators:
+		Fitting DropDuplicatesFeatureGenerator...
+	Types of features in original data (raw dtype, special dtypes):
+		('float', []) : 2560 | ['kin_emb_dim_0', 'kin_emb_dim_1', 'kin_emb_dim_2', 'kin_emb_dim_3', 'kin_emb_dim_4', ...]
+	Types of features in processed data (raw dtype, special dtypes):
+		('float', []) : 2560 | ['kin_emb_dim_0', 'kin_emb_dim_1', 'kin_emb_dim_2', 'kin_emb_dim_3', 'kin_emb_dim_4', ...]
+	11.7s = Fit runtime
+	2560 features in original data used to generate 2560 features in processed data.
+	Train Data (Processed) Memory Usage: 322.69 MB (1.3% of available memory)
+Data preprocessing and feature engineering runtime = 12.04s ...
+AutoGluon will gauge predictive performance using evaluation metric: 'roc_auc'
+	This metric expects predicted probabilities rather than predicted class labels, so you'll need to use predict_proba() instead of predict()
+	To change this, specify the eval_metric parameter of Predictor()
+User-specified model hyperparameters to be fit:
+{
+	'LR': [{}],
+	'RF': [{'criterion': 'entropy'}],
+	'GBM': [{}],
+	'XGB': [{}],
+	'NN_TORCH': [{}],
+}
+Fitting 5 L1 models, fit_strategy="sequential" ...
+Fitting model: LightGBM ...
+	Fitting with cpus=24, gpus=0, mem=2.1/24.9 GB
+[1000]	valid_set's binary_logloss: 0.555645
+	0.7918	 = Validation score   (roc_auc)
+	44.11s	 = Training   runtime
+	0.06s	 = Validation runtime
+Fitting model: RandomForest ...
+	Fitting with cpus=48, gpus=0, mem=1.3/24.8 GB
+	0.7619	 = Validation score   (roc_auc)
+	18.83s	 = Training   runtime
+	0.18s	 = Validation runtime
+Fitting model: XGBoost ...
+	Fitting with cpus=24, gpus=0, mem=3.0/24.9 GB
+	0.7943	 = Validation score   (roc_auc)
+	74.8s	 = Training   runtime
+	0.42s	 = Validation runtime
+Fitting model: LinearModel ...
+	Fitting with cpus=48, gpus=0, mem=4.2/25.1 GB
+/workspace/handcraft/.venv/lib/python3.12/site-packages/sklearn/linear_model/_logistic.py:1435: FutureWarning: 'n_jobs' has no effect since 1.8 and will be removed in 1.10. You provided 'n_jobs=48', please leave it unspecified.
+  warnings.warn(msg, category=FutureWarning)
+	0.6332	 = Validation score   (roc_auc)
+	76.62s	 = Training   runtime
+	0.26s	 = Validation runtime
+Fitting model: NeuralNetTorch ...
+	Fitting with cpus=24, gpus=0, mem=1.4/25.0 GB
+	0.7917	 = Validation score   (roc_auc)
+	306.15s	 = Training   runtime
+	0.21s	 = Validation runtime
+Fitting model: WeightedEnsemble_L2 ...
+	Fitting 1 model on all data | Fitting with cpus=48, gpus=0, mem=0.0/22.1 GB
+	Ensemble Weights: {'XGBoost': 0.391, 'NeuralNetTorch': 0.348, 'LightGBM': 0.261}
+	0.8062	 = Validation score   (roc_auc)
+	0.06s	 = Training   runtime
+	0.0s	 = Validation runtime
+AutoGluon training complete, total runtime = 534.2s ... Best model: WeightedEnsemble_L2 | Estimated inference throughput: 5300.4 rows/s (3671 batch size)
+TabularPredictor saved. To load, use: predictor = TabularPredictor.load("/workspace/handcraft/data/11_sagephos_benchmarks/autogluon_models/20261203_120635_514447/final")
+Running sagephos | kin_sub | sklearn
+/workspace/handcraft/.venv/lib/python3.12/site-packages/sklearn/linear_model/_logistic.py:599: ConvergenceWarning: lbfgs failed to converge after 1000 iteration(s) (status=1):
+STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT
+
+Increase the number of iterations to improve the convergence (max_iter=1000).
+You might also want to scale the data as shown in:
+    https://scikit-learn.org/stable/modules/preprocessing.html
+Please also refer to the documentation for alternative solver options:
+    https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression
+  n_iter_i = _check_optimize_result(
+/workspace/handcraft/.venv/lib/python3.12/site-packages/sklearn/linear_model/_logistic.py:599: ConvergenceWarning: lbfgs failed to converge after 1000 iteration(s) (status=1):
+STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT
+
+Increase the number of iterations to improve the convergence (max_iter=1000).
+You might also want to scale the data as shown in:
+    https://scikit-learn.org/stable/modules/preprocessing.html
+Please also refer to the documentation for alternative solver options:
+    https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression
+  n_iter_i = _check_optimize_result(
+/workspace/handcraft/.venv/lib/python3.12/site-packages/sklearn/linear_model/_logistic.py:599: ConvergenceWarning: lbfgs failed to converge after 1000 iteration(s) (status=1):
+STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT
+
+Increase the number of iterations to improve the convergence (max_iter=1000).
+You might also want to scale the data as shown in:
+    https://scikit-learn.org/stable/modules/preprocessing.html
+Please also refer to the documentation for alternative solver options:
+    https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression
+  n_iter_i = _check_optimize_result(
+/workspace/handcraft/.venv/lib/python3.12/site-packages/sklearn/linear_model/_logistic.py:599: ConvergenceWarning: lbfgs failed to converge after 1000 iteration(s) (status=1):
+STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT
+
+Increase the number of iterations to improve the convergence (max_iter=1000).
+You might also want to scale the data as shown in:
+    https://scikit-learn.org/stable/modules/preprocessing.html
+Please also refer to the documentation for alternative solver options:
+    https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression
+  n_iter_i = _check_optimize_result(
+/workspace/handcraft/.venv/lib/python3.12/site-packages/sklearn/linear_model/_logistic.py:599: ConvergenceWarning: lbfgs failed to converge after 1000 iteration(s) (status=1):
+STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT
+
+Increase the number of iterations to improve the convergence (max_iter=1000).
+You might also want to scale the data as shown in:
+    https://scikit-learn.org/stable/modules/preprocessing.html
+Please also refer to the documentation for alternative solver options:
+    https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression
+  n_iter_i = _check_optimize_result(
+/workspace/handcraft/.venv/lib/python3.12/site-packages/sklearn/linear_model/_logistic.py:599: ConvergenceWarning: lbfgs failed to converge after 1000 iteration(s) (status=1):
+STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT
+
+Increase the number of iterations to improve the convergence (max_iter=1000).
+You might also want to scale the data as shown in:
+    https://scikit-learn.org/stable/modules/preprocessing.html
+Please also refer to the documentation for alternative solver options:
+    https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression
+  n_iter_i = _check_optimize_result(
+Running sagephos | kin_site | autogluon
+No automl models specified, running default baseline models LR, RF, GBM, XGB, NN_TORCH.
+Verbosity: 2 (Standard Logging)
+=================== System Info ===================
+AutoGluon Version:  1.6.3
+Python Version:     3.12.13
+Operating System:   Linux
+Platform Machine:   x86_64
+Platform Version:   #147-Ubuntu SMP Sat Mar 15 15:53:30 UTC 2025
+CPU Count:          48
+Pytorch Version:    2.10.0+cu128
+CUDA Version:       12.8
+GPU Memory:         GPU 0: 23.53/23.53 GB | GPU 1: 23.53/23.53 GB
+Total GPU Memory:   Free: 47.05 GB, Allocated: 0.00 GB, Total: 47.05 GB
+GPU Count:          2
+Memory Avail:       23.77 GB / 62.61 GB (38.0%)
+Disk Space Avail:   69.86 GB / 786.88 GB (8.9%)
+===================================================
+Presets specified: ['medium_quality']
+Warning: Training may take a very long time because `time_limit` was not specified and `train_data` is large (23497 samples, 240.99 MB).
+	Consider setting `time_limit` to ensure training finishes within an expected duration or experiment with a small portion of `train_data` to identify an ideal `presets` and `hyperparameters` configuration.
+Beginning AutoGluon training ...
+AutoGluon will save models to "/workspace/handcraft/data/11_sagephos_benchmarks/autogluon_models/20261203_124207_950224/fold_0"
+Train Data Rows:    23497
+Train Data Columns: 2560
+Label Column:       target
+Problem Type:       binary
+Preprocessing data...
+Selected class <--> label mapping:  class 1 = 1, class 0 = 0
+Using Feature Generators to preprocess the data ...
+Fitting AutoMLPipelineFeatureGenerator...
+	Available Memory:                    24332.00 MB
+	Train Data (Original)  Memory Usage: 229.46 MB (0.9% of available memory)
+	Inferring data type of each feature based on column values. Set feature_metadata_in to manually specify special dtypes of the features.
+	Stage 1 Generators:
+		Fitting AsTypeFeatureGenerator...
+	Stage 2 Generators:
+		Fitting FillNaFeatureGenerator...
+	Stage 3 Generators:
+		Fitting IdentityFeatureGenerator...
+	Stage 4 Generators:
+		Fitting DropUniqueFeatureGenerator...
+	Stage 5 Generators:
+		Fitting DropDuplicatesFeatureGenerator...
+	Types of features in original data (raw dtype, special dtypes):
+		('float', []) : 2560 | ['kin_emb_dim_0', 'kin_emb_dim_1', 'kin_emb_dim_2', 'kin_emb_dim_3', 'kin_emb_dim_4', ...]
+	Types of features in processed data (raw dtype, special dtypes):
+		('float', []) : 2560 | ['kin_emb_dim_0', 'kin_emb_dim_1', 'kin_emb_dim_2', 'kin_emb_dim_3', 'kin_emb_dim_4', ...]
+	14.1s = Fit runtime
+	2560 features in original data used to generate 2560 features in processed data.
+	Train Data (Processed) Memory Usage: 229.46 MB (0.9% of available memory)
+Data preprocessing and feature engineering runtime = 16.6s ...
+AutoGluon will gauge predictive performance using evaluation metric: 'roc_auc'
+	This metric expects predicted probabilities rather than predicted class labels, so you'll need to use predict_proba() instead of predict()
+	To change this, specify the eval_metric parameter of Predictor()
+Automatically generating train/validation split with holdout_frac=0.1, Train Rows: 21147, Val Rows: 2350
+User-specified model hyperparameters to be fit:
+{
+	'LR': [{}],
+	'RF': [{'criterion': 'entropy'}],
+	'GBM': [{}],
+	'XGB': [{}],
+	'NN_TORCH': [{}],
+}
+Fitting 5 L1 models, fit_strategy="sequential" ...
+Fitting model: LightGBM ...
+	Fitting with cpus=24, gpus=0, mem=1.6/23.5 GB
+[1000]	valid_set's binary_logloss: 0.491954
+	0.8443	 = Validation score   (roc_auc)
+	58.63s	 = Training   runtime
+	0.04s	 = Validation runtime
+Fitting model: RandomForest ...
+	Fitting with cpus=48, gpus=0, mem=0.9/23.4 GB
+	0.8453	 = Validation score   (roc_auc)
+	11.08s	 = Training   runtime
+	0.31s	 = Validation runtime
+Fitting model: XGBoost ...
+	Fitting with cpus=24, gpus=0, mem=2.5/23.4 GB
+	0.8362	 = Validation score   (roc_auc)
+	85.39s	 = Training   runtime
+	0.25s	 = Validation runtime
+Fitting model: LinearModel ...
+	Fitting with cpus=48, gpus=0, mem=3.0/25.9 GB
+/workspace/handcraft/.venv/lib/python3.12/site-packages/sklearn/linear_model/_logistic.py:1435: FutureWarning: 'n_jobs' has no effect since 1.8 and will be removed in 1.10. You provided 'n_jobs=48', please leave it unspecified.
+  warnings.warn(msg, category=FutureWarning)
+	0.6296	 = Validation score   (roc_auc)
+	58.13s	 = Training   runtime
+	0.17s	 = Validation runtime
+Fitting model: NeuralNetTorch ...
+	Fitting with cpus=24, gpus=0, mem=1.0/26.4 GB
+	0.8561	 = Validation score   (roc_auc)
+	65.2s	 = Training   runtime
+	0.22s	 = Validation runtime
+Fitting model: WeightedEnsemble_L2 ...
+	Fitting 1 model on all data | Fitting with cpus=48, gpus=0, mem=0.0/26.4 GB
+	Ensemble Weights: {'RandomForest': 0.533, 'NeuralNetTorch': 0.4, 'LightGBM': 0.067}
+	0.8721	 = Validation score   (roc_auc)
+	0.07s	 = Training   runtime
+	0.0s	 = Validation runtime
+AutoGluon training complete, total runtime = 297.67s ... Best model: WeightedEnsemble_L2 | Estimated inference throughput: 4065.8 rows/s (2350 batch size)
+TabularPredictor saved. To load, use: predictor = TabularPredictor.load("/workspace/handcraft/data/11_sagephos_benchmarks/autogluon_models/20261203_124207_950224/fold_0")
+Verbosity: 2 (Standard Logging)
+=================== System Info ===================
+AutoGluon Version:  1.6.3
+Python Version:     3.12.13
+Operating System:   Linux
+Platform Machine:   x86_64
+Platform Version:   #147-Ubuntu SMP Sat Mar 15 15:53:30 UTC 2025
+CPU Count:          48
+Pytorch Version:    2.10.0+cu128
+CUDA Version:       12.8
+GPU Memory:         GPU 0: 23.53/23.53 GB | GPU 1: 23.53/23.53 GB
+Total GPU Memory:   Free: 47.05 GB, Allocated: 0.00 GB, Total: 47.05 GB
+GPU Count:          2
+Memory Avail:       27.04 GB / 62.61 GB (43.2%)
+Disk Space Avail:   69.54 GB / 786.88 GB (8.8%)
+===================================================
+Presets specified: ['medium_quality']
+Warning: Training may take a very long time because `time_limit` was not specified and `train_data` is large (23497 samples, 240.99 MB).
+	Consider setting `time_limit` to ensure training finishes within an expected duration or experiment with a small portion of `train_data` to identify an ideal `presets` and `hyperparameters` configuration.
+Beginning AutoGluon training ...
+AutoGluon will save models to "/workspace/handcraft/data/11_sagephos_benchmarks/autogluon_models/20261203_124207_950224/fold_1"
+Train Data Rows:    23497
+Train Data Columns: 2560
+Label Column:       target
+Problem Type:       binary
+Preprocessing data...
+Selected class <--> label mapping:  class 1 = 1, class 0 = 0
+Using Feature Generators to preprocess the data ...
+Fitting AutoMLPipelineFeatureGenerator...
+	Available Memory:                    27665.12 MB
+	Train Data (Original)  Memory Usage: 229.46 MB (0.8% of available memory)
+	Inferring data type of each feature based on column values. Set feature_metadata_in to manually specify special dtypes of the features.
+	Stage 1 Generators:
+		Fitting AsTypeFeatureGenerator...
+	Stage 2 Generators:
+		Fitting FillNaFeatureGenerator...
+	Stage 3 Generators:
+		Fitting IdentityFeatureGenerator...
+	Stage 4 Generators:
+		Fitting DropUniqueFeatureGenerator...
+	Stage 5 Generators:
+		Fitting DropDuplicatesFeatureGenerator...
+	Types of features in original data (raw dtype, special dtypes):
+		('float', []) : 2560 | ['kin_emb_dim_0', 'kin_emb_dim_1', 'kin_emb_dim_2', 'kin_emb_dim_3', 'kin_emb_dim_4', ...]
+	Types of features in processed data (raw dtype, special dtypes):
+		('float', []) : 2560 | ['kin_emb_dim_0', 'kin_emb_dim_1', 'kin_emb_dim_2', 'kin_emb_dim_3', 'kin_emb_dim_4', ...]
+	18.6s = Fit runtime
+	2560 features in original data used to generate 2560 features in processed data.
+	Train Data (Processed) Memory Usage: 229.46 MB (0.8% of available memory)
+Data preprocessing and feature engineering runtime = 19.88s ...
+AutoGluon will gauge predictive performance using evaluation metric: 'roc_auc'
+	This metric expects predicted probabilities rather than predicted class labels, so you'll need to use predict_proba() instead of predict()
+	To change this, specify the eval_metric parameter of Predictor()
+Automatically generating train/validation split with holdout_frac=0.1, Train Rows: 21147, Val Rows: 2350
+User-specified model hyperparameters to be fit:
+{
+	'LR': [{}],
+	'RF': [{'criterion': 'entropy'}],
+	'GBM': [{}],
+	'XGB': [{}],
+	'NN_TORCH': [{}],
+}
+Fitting 5 L1 models, fit_strategy="sequential" ...
+Fitting model: LightGBM ...
+	Fitting with cpus=24, gpus=0, mem=1.6/26.3 GB
+	0.8275	 = Validation score   (roc_auc)
+	40.65s	 = Training   runtime
+	0.03s	 = Validation runtime
+Fitting model: RandomForest ...
+	Fitting with cpus=48, gpus=0, mem=0.9/25.2 GB
+	0.8374	 = Validation score   (roc_auc)
+	9.67s	 = Training   runtime
+	0.3s	 = Validation runtime
+Fitting model: XGBoost ...
+	Fitting with cpus=24, gpus=0, mem=2.5/25.2 GB
+	0.823	 = Validation score   (roc_auc)
+	89.87s	 = Training   runtime
+	0.31s	 = Validation runtime
+Fitting model: LinearModel ...
+	Fitting with cpus=48, gpus=0, mem=3.0/24.9 GB
+/workspace/handcraft/.venv/lib/python3.12/site-packages/sklearn/linear_model/_logistic.py:1435: FutureWarning: 'n_jobs' has no effect since 1.8 and will be removed in 1.10. You provided 'n_jobs=48', please leave it unspecified.
+  warnings.warn(msg, category=FutureWarning)
+	0.6217	 = Validation score   (roc_auc)
+	52.53s	 = Training   runtime
+	0.21s	 = Validation runtime
+Fitting model: NeuralNetTorch ...
+	Fitting with cpus=24, gpus=0, mem=1.0/24.8 GB
+	0.8472	 = Validation score   (roc_auc)
+	73.37s	 = Training   runtime
+	0.16s	 = Validation runtime
+Fitting model: WeightedEnsemble_L2 ...
+	Fitting 1 model on all data | Fitting with cpus=48, gpus=0, mem=0.0/24.4 GB
+	Ensemble Weights: {'RandomForest': 0.615, 'NeuralNetTorch': 0.385}
+	0.8645	 = Validation score   (roc_auc)
+	0.04s	 = Training   runtime
+	0.0s	 = Validation runtime
+AutoGluon training complete, total runtime = 288.21s ... Best model: WeightedEnsemble_L2 | Estimated inference throughput: 5138.3 rows/s (2350 batch size)
+TabularPredictor saved. To load, use: predictor = TabularPredictor.load("/workspace/handcraft/data/11_sagephos_benchmarks/autogluon_models/20261203_124207_950224/fold_1")
+Verbosity: 2 (Standard Logging)
+=================== System Info ===================
+AutoGluon Version:  1.6.3
+Python Version:     3.12.13
+Operating System:   Linux
+Platform Machine:   x86_64
+Platform Version:   #147-Ubuntu SMP Sat Mar 15 15:53:30 UTC 2025
+CPU Count:          48
+Pytorch Version:    2.10.0+cu128
+CUDA Version:       12.8
+GPU Memory:         GPU 0: 23.53/23.53 GB | GPU 1: 23.53/23.53 GB
+Total GPU Memory:   Free: 47.05 GB, Allocated: 0.00 GB, Total: 47.05 GB
+GPU Count:          2
+Memory Avail:       24.86 GB / 62.61 GB (39.7%)
+Disk Space Avail:   69.21 GB / 786.88 GB (8.8%)
+===================================================
+Presets specified: ['medium_quality']
+Warning: Training may take a very long time because `time_limit` was not specified and `train_data` is large (23498 samples, 241.0 MB).
+	Consider setting `time_limit` to ensure training finishes within an expected duration or experiment with a small portion of `train_data` to identify an ideal `presets` and `hyperparameters` configuration.
+Beginning AutoGluon training ...
+AutoGluon will save models to "/workspace/handcraft/data/11_sagephos_benchmarks/autogluon_models/20261203_124207_950224/fold_2"
+Train Data Rows:    23498
+Train Data Columns: 2560
+Label Column:       target
+Problem Type:       binary
+Preprocessing data...
+Selected class <--> label mapping:  class 1 = 1, class 0 = 0
+Using Feature Generators to preprocess the data ...
+Fitting AutoMLPipelineFeatureGenerator...
+	Available Memory:                    25670.28 MB
+	Train Data (Original)  Memory Usage: 229.47 MB (0.9% of available memory)
+	Inferring data type of each feature based on column values. Set feature_metadata_in to manually specify special dtypes of the features.
+	Stage 1 Generators:
+		Fitting AsTypeFeatureGenerator...
+	Stage 2 Generators:
+		Fitting FillNaFeatureGenerator...
+	Stage 3 Generators:
+		Fitting IdentityFeatureGenerator...
+	Stage 4 Generators:
+		Fitting DropUniqueFeatureGenerator...
+	Stage 5 Generators:
+		Fitting DropDuplicatesFeatureGenerator...
+	Types of features in original data (raw dtype, special dtypes):
+		('float', []) : 2560 | ['kin_emb_dim_0', 'kin_emb_dim_1', 'kin_emb_dim_2', 'kin_emb_dim_3', 'kin_emb_dim_4', ...]
+	Types of features in processed data (raw dtype, special dtypes):
+		('float', []) : 2560 | ['kin_emb_dim_0', 'kin_emb_dim_1', 'kin_emb_dim_2', 'kin_emb_dim_3', 'kin_emb_dim_4', ...]
+	11.0s = Fit runtime
+	2560 features in original data used to generate 2560 features in processed data.
+	Train Data (Processed) Memory Usage: 229.47 MB (0.9% of available memory)
+Data preprocessing and feature engineering runtime = 11.26s ...
+AutoGluon will gauge predictive performance using evaluation metric: 'roc_auc'
+	This metric expects predicted probabilities rather than predicted class labels, so you'll need to use predict_proba() instead of predict()
+	To change this, specify the eval_metric parameter of Predictor()
+Automatically generating train/validation split with holdout_frac=0.1, Train Rows: 21148, Val Rows: 2350
+User-specified model hyperparameters to be fit:
+{
+	'LR': [{}],
+	'RF': [{'criterion': 'entropy'}],
+	'GBM': [{}],
+	'XGB': [{}],
+	'NN_TORCH': [{}],
+}
+Fitting 5 L1 models, fit_strategy="sequential" ...
+Fitting model: LightGBM ...
+	Fitting with cpus=24, gpus=0, mem=1.6/25.1 GB
+[1000]	valid_set's binary_logloss: 0.512947
+	0.8272	 = Validation score   (roc_auc)
+	47.43s	 = Training   runtime
+	0.04s	 = Validation runtime
+Fitting model: RandomForest ...
+	Fitting with cpus=48, gpus=0, mem=0.9/24.2 GB
+	0.8284	 = Validation score   (roc_auc)
+	9.69s	 = Training   runtime
+	0.33s	 = Validation runtime
+Fitting model: XGBoost ...
+	Fitting with cpus=24, gpus=0, mem=2.5/24.2 GB
+	0.8197	 = Validation score   (roc_auc)
+	76.93s	 = Training   runtime
+	0.22s	 = Validation runtime
+Fitting model: LinearModel ...
+	Fitting with cpus=48, gpus=0, mem=3.0/24.0 GB
+/workspace/handcraft/.venv/lib/python3.12/site-packages/sklearn/linear_model/_logistic.py:1435: FutureWarning: 'n_jobs' has no effect since 1.8 and will be removed in 1.10. You provided 'n_jobs=48', please leave it unspecified.
+  warnings.warn(msg, category=FutureWarning)
+	0.5946	 = Validation score   (roc_auc)
+	47.6s	 = Training   runtime
+	0.25s	 = Validation runtime
+Fitting model: NeuralNetTorch ...
+	Fitting with cpus=24, gpus=0, mem=1.0/23.9 GB
+	0.8445	 = Validation score   (roc_auc)
+	58.75s	 = Training   runtime
+	0.17s	 = Validation runtime
+Fitting model: WeightedEnsemble_L2 ...
+	Fitting 1 model on all data | Fitting with cpus=48, gpus=0, mem=0.0/23.8 GB
+	Ensemble Weights: {'RandomForest': 0.5, 'NeuralNetTorch': 0.4, 'LightGBM': 0.1}
+	0.8582	 = Validation score   (roc_auc)
+	0.05s	 = Training   runtime
+	0.0s	 = Validation runtime
+AutoGluon training complete, total runtime = 254.01s ... Best model: WeightedEnsemble_L2 | Estimated inference throughput: 4379.0 rows/s (2350 batch size)
+TabularPredictor saved. To load, use: predictor = TabularPredictor.load("/workspace/handcraft/data/11_sagephos_benchmarks/autogluon_models/20261203_124207_950224/fold_2")
+Verbosity: 2 (Standard Logging)
+=================== System Info ===================
+AutoGluon Version:  1.6.3
+Python Version:     3.12.13
+Operating System:   Linux
+Platform Machine:   x86_64
+Platform Version:   #147-Ubuntu SMP Sat Mar 15 15:53:30 UTC 2025
+CPU Count:          48
+Pytorch Version:    2.10.0+cu128
+CUDA Version:       12.8
+GPU Memory:         GPU 0: 23.53/23.53 GB | GPU 1: 23.53/23.53 GB
+Total GPU Memory:   Free: 47.05 GB, Allocated: 0.00 GB, Total: 47.05 GB
+GPU Count:          2
+Memory Avail:       23.95 GB / 62.61 GB (38.3%)
+Disk Space Avail:   68.89 GB / 786.88 GB (8.8%)
+===================================================
+Presets specified: ['medium_quality']
+Warning: Training may take a very long time because `time_limit` was not specified and `train_data` is large (23498 samples, 241.0 MB).
+	Consider setting `time_limit` to ensure training finishes within an expected duration or experiment with a small portion of `train_data` to identify an ideal `presets` and `hyperparameters` configuration.
+Beginning AutoGluon training ...
+AutoGluon will save models to "/workspace/handcraft/data/11_sagephos_benchmarks/autogluon_models/20261203_124207_950224/fold_3"
+Train Data Rows:    23498
+Train Data Columns: 2560
+Label Column:       target
+Problem Type:       binary
+Preprocessing data...
+Selected class <--> label mapping:  class 1 = 1, class 0 = 0
+Using Feature Generators to preprocess the data ...
+Fitting AutoMLPipelineFeatureGenerator...
+	Available Memory:                    24757.30 MB
+	Train Data (Original)  Memory Usage: 229.47 MB (0.9% of available memory)
+	Inferring data type of each feature based on column values. Set feature_metadata_in to manually specify special dtypes of the features.
+	Stage 1 Generators:
+		Fitting AsTypeFeatureGenerator...
+	Stage 2 Generators:
+		Fitting FillNaFeatureGenerator...
+	Stage 3 Generators:
+		Fitting IdentityFeatureGenerator...
+	Stage 4 Generators:
+		Fitting DropUniqueFeatureGenerator...
+	Stage 5 Generators:
+		Fitting DropDuplicatesFeatureGenerator...
+	Types of features in original data (raw dtype, special dtypes):
+		('float', []) : 2560 | ['kin_emb_dim_0', 'kin_emb_dim_1', 'kin_emb_dim_2', 'kin_emb_dim_3', 'kin_emb_dim_4', ...]
+	Types of features in processed data (raw dtype, special dtypes):
+		('float', []) : 2560 | ['kin_emb_dim_0', 'kin_emb_dim_1', 'kin_emb_dim_2', 'kin_emb_dim_3', 'kin_emb_dim_4', ...]
+	10.6s = Fit runtime
+	2560 features in original data used to generate 2560 features in processed data.
+	Train Data (Processed) Memory Usage: 229.47 MB (0.9% of available memory)
+Data preprocessing and feature engineering runtime = 10.9s ...
+AutoGluon will gauge predictive performance using evaluation metric: 'roc_auc'
+	This metric expects predicted probabilities rather than predicted class labels, so you'll need to use predict_proba() instead of predict()
+	To change this, specify the eval_metric parameter of Predictor()
+Automatically generating train/validation split with holdout_frac=0.1, Train Rows: 21148, Val Rows: 2350
+User-specified model hyperparameters to be fit:
+{
+	'LR': [{}],
+	'RF': [{'criterion': 'entropy'}],
+	'GBM': [{}],
+	'XGB': [{}],
+	'NN_TORCH': [{}],
+}
+Fitting 5 L1 models, fit_strategy="sequential" ...
+Fitting model: LightGBM ...
+	Fitting with cpus=24, gpus=0, mem=1.6/24.6 GB
+[1000]	valid_set's binary_logloss: 0.522219
+	0.8208	 = Validation score   (roc_auc)
+	58.27s	 = Training   runtime
+	0.02s	 = Validation runtime
+Fitting model: RandomForest ...
+	Fitting with cpus=48, gpus=0, mem=0.9/24.5 GB
+	0.8324	 = Validation score   (roc_auc)
+	10.82s	 = Training   runtime
+	0.33s	 = Validation runtime
+Fitting model: XGBoost ...
+	Fitting with cpus=24, gpus=0, mem=2.5/24.5 GB
+	0.8173	 = Validation score   (roc_auc)
+	82.05s	 = Training   runtime
+	0.6s	 = Validation runtime
+Fitting model: LinearModel ...
+	Fitting with cpus=48, gpus=0, mem=3.0/24.5 GB
+/workspace/handcraft/.venv/lib/python3.12/site-packages/sklearn/linear_model/_logistic.py:1435: FutureWarning: 'n_jobs' has no effect since 1.8 and will be removed in 1.10. You provided 'n_jobs=48', please leave it unspecified.
+  warnings.warn(msg, category=FutureWarning)
+	0.6284	 = Validation score   (roc_auc)
+	58.82s	 = Training   runtime
+	0.16s	 = Validation runtime
+Fitting model: NeuralNetTorch ...
+	Fitting with cpus=24, gpus=0, mem=1.0/24.5 GB
+	0.8382	 = Validation score   (roc_auc)
+	72.37s	 = Training   runtime
+	0.13s	 = Validation runtime
+Fitting model: WeightedEnsemble_L2 ...
+	Fitting 1 model on all data | Fitting with cpus=48, gpus=0, mem=0.0/24.3 GB
+	Ensemble Weights: {'RandomForest': 0.643, 'NeuralNetTorch': 0.357}
+	0.8548	 = Validation score   (roc_auc)
+	0.04s	 = Training   runtime
+	0.0s	 = Validation runtime
+AutoGluon training complete, total runtime = 295.66s ... Best model: WeightedEnsemble_L2 | Estimated inference throughput: 5059.0 rows/s (2350 batch size)
+TabularPredictor saved. To load, use: predictor = TabularPredictor.load("/workspace/handcraft/data/11_sagephos_benchmarks/autogluon_models/20261203_124207_950224/fold_3")
+Verbosity: 2 (Standard Logging)
+=================== System Info ===================
+AutoGluon Version:  1.6.3
+Python Version:     3.12.13
+Operating System:   Linux
+Platform Machine:   x86_64
+Platform Version:   #147-Ubuntu SMP Sat Mar 15 15:53:30 UTC 2025
+CPU Count:          48
+Pytorch Version:    2.10.0+cu128
+CUDA Version:       12.8
+GPU Memory:         GPU 0: 23.53/23.53 GB | GPU 1: 23.53/23.53 GB
+Total GPU Memory:   Free: 47.05 GB, Allocated: 0.00 GB, Total: 47.05 GB
+GPU Count:          2
+Memory Avail:       24.99 GB / 62.61 GB (39.9%)
+Disk Space Avail:   68.57 GB / 786.88 GB (8.7%)
+===================================================
+Presets specified: ['medium_quality']
+Warning: Training may take a very long time because `time_limit` was not specified and `train_data` is large (23498 samples, 241.0 MB).
+	Consider setting `time_limit` to ensure training finishes within an expected duration or experiment with a small portion of `train_data` to identify an ideal `presets` and `hyperparameters` configuration.
+Beginning AutoGluon training ...
+AutoGluon will save models to "/workspace/handcraft/data/11_sagephos_benchmarks/autogluon_models/20261203_124207_950224/fold_4"
+Train Data Rows:    23498
+Train Data Columns: 2560
+Label Column:       target
+Problem Type:       binary
+Preprocessing data...
+Selected class <--> label mapping:  class 1 = 1, class 0 = 0
+Using Feature Generators to preprocess the data ...
+Fitting AutoMLPipelineFeatureGenerator...
+	Available Memory:                    25440.69 MB
+	Train Data (Original)  Memory Usage: 229.47 MB (0.9% of available memory)
+	Inferring data type of each feature based on column values. Set feature_metadata_in to manually specify special dtypes of the features.
+	Stage 1 Generators:
+		Fitting AsTypeFeatureGenerator...
+	Stage 2 Generators:
+		Fitting FillNaFeatureGenerator...
+	Stage 3 Generators:
+		Fitting IdentityFeatureGenerator...
+	Stage 4 Generators:
+		Fitting DropUniqueFeatureGenerator...
+	Stage 5 Generators:
+		Fitting DropDuplicatesFeatureGenerator...
+	Types of features in original data (raw dtype, special dtypes):
+		('float', []) : 2560 | ['kin_emb_dim_0', 'kin_emb_dim_1', 'kin_emb_dim_2', 'kin_emb_dim_3', 'kin_emb_dim_4', ...]
+	Types of features in processed data (raw dtype, special dtypes):
+		('float', []) : 2560 | ['kin_emb_dim_0', 'kin_emb_dim_1', 'kin_emb_dim_2', 'kin_emb_dim_3', 'kin_emb_dim_4', ...]
+	12.1s = Fit runtime
+	2560 features in original data used to generate 2560 features in processed data.
+	Train Data (Processed) Memory Usage: 229.47 MB (0.9% of available memory)
+Data preprocessing and feature engineering runtime = 16.72s ...
+AutoGluon will gauge predictive performance using evaluation metric: 'roc_auc'
+	This metric expects predicted probabilities rather than predicted class labels, so you'll need to use predict_proba() instead of predict()
+	To change this, specify the eval_metric parameter of Predictor()
+Automatically generating train/validation split with holdout_frac=0.1, Train Rows: 21148, Val Rows: 2350
+User-specified model hyperparameters to be fit:
+{
+	'LR': [{}],
+	'RF': [{'criterion': 'entropy'}],
+	'GBM': [{}],
+	'XGB': [{}],
+	'NN_TORCH': [{}],
+}
+Fitting 5 L1 models, fit_strategy="sequential" ...
+Fitting model: LightGBM ...
+	Fitting with cpus=24, gpus=0, mem=1.6/24.6 GB
+[1000]	valid_set's binary_logloss: 0.486928
+	0.8486	 = Validation score   (roc_auc)
+	49.05s	 = Training   runtime
+	0.01s	 = Validation runtime
+Fitting model: RandomForest ...
+	Fitting with cpus=48, gpus=0, mem=0.9/24.5 GB
+	0.8514	 = Validation score   (roc_auc)
+	11.16s	 = Training   runtime
+	0.33s	 = Validation runtime
+Fitting model: XGBoost ...
+	Fitting with cpus=24, gpus=0, mem=2.5/24.5 GB
+	0.8488	 = Validation score   (roc_auc)
+	96.84s	 = Training   runtime
+	0.78s	 = Validation runtime
+Fitting model: LinearModel ...
+	Fitting with cpus=48, gpus=0, mem=3.0/24.4 GB
+/workspace/handcraft/.venv/lib/python3.12/site-packages/sklearn/linear_model/_logistic.py:1435: FutureWarning: 'n_jobs' has no effect since 1.8 and will be removed in 1.10. You provided 'n_jobs=48', please leave it unspecified.
+  warnings.warn(msg, category=FutureWarning)
+	0.6336	 = Validation score   (roc_auc)
+	64.44s	 = Training   runtime
+	0.17s	 = Validation runtime
+Fitting model: NeuralNetTorch ...
+	Fitting with cpus=24, gpus=0, mem=1.0/24.7 GB
+	0.8671	 = Validation score   (roc_auc)
+	66.68s	 = Training   runtime
+	0.15s	 = Validation runtime
+Fitting model: WeightedEnsemble_L2 ...
+	Fitting 1 model on all data | Fitting with cpus=48, gpus=0, mem=0.0/24.6 GB
+	Ensemble Weights: {'RandomForest': 0.526, 'NeuralNetTorch': 0.421, 'XGBoost': 0.053}
+	0.8813	 = Validation score   (roc_auc)
+	0.04s	 = Training   runtime
+	0.0s	 = Validation runtime
+AutoGluon training complete, total runtime = 307.61s ... Best model: WeightedEnsemble_L2 | Estimated inference throughput: 1865.7 rows/s (2350 batch size)
+TabularPredictor saved. To load, use: predictor = TabularPredictor.load("/workspace/handcraft/data/11_sagephos_benchmarks/autogluon_models/20261203_124207_950224/fold_4")
+Verbosity: 2 (Standard Logging)
+=================== System Info ===================
+AutoGluon Version:  1.6.3
+Python Version:     3.12.13
+Operating System:   Linux
+Platform Machine:   x86_64
+Platform Version:   #147-Ubuntu SMP Sat Mar 15 15:53:30 UTC 2025
+CPU Count:          48
+Pytorch Version:    2.10.0+cu128
+CUDA Version:       12.8
+GPU Memory:         GPU 0: 23.53/23.53 GB | GPU 1: 23.53/23.53 GB
+Total GPU Memory:   Free: 47.05 GB, Allocated: 0.00 GB, Total: 47.05 GB
+GPU Count:          2
+Memory Avail:       24.80 GB / 62.61 GB (39.6%)
+Disk Space Avail:   68.25 GB / 786.88 GB (8.7%)
+===================================================
+Presets specified: ['medium_quality']
+Warning: Training may take a very long time because `time_limit` was not specified and `train_data` is large (29372 samples, 301.24 MB).
+	Consider setting `time_limit` to ensure training finishes within an expected duration or experiment with a small portion of `train_data` to identify an ideal `presets` and `hyperparameters` configuration.
+Beginning AutoGluon training ...
+AutoGluon will save models to "/workspace/handcraft/data/11_sagephos_benchmarks/autogluon_models/20261203_124207_950224/final"
+Train Data Rows:    29372
+Train Data Columns: 2560
+Tuning Data Rows:    3671
+Tuning Data Columns: 2560
+Label Column:       target
+Problem Type:       binary
+Preprocessing data...
+Selected class <--> label mapping:  class 1 = 1, class 0 = 0
+Using Feature Generators to preprocess the data ...
+Fitting AutoMLPipelineFeatureGenerator...
+	Available Memory:                    24715.05 MB
+	Train Data (Original)  Memory Usage: 322.69 MB (1.3% of available memory)
+	Inferring data type of each feature based on column values. Set feature_metadata_in to manually specify special dtypes of the features.
+	Stage 1 Generators:
+		Fitting AsTypeFeatureGenerator...
+	Stage 2 Generators:
+		Fitting FillNaFeatureGenerator...
+	Stage 3 Generators:
+		Fitting IdentityFeatureGenerator...
+	Stage 4 Generators:
+		Fitting DropUniqueFeatureGenerator...
+	Stage 5 Generators:
+		Fitting DropDuplicatesFeatureGenerator...
+	Types of features in original data (raw dtype, special dtypes):
+		('float', []) : 2560 | ['kin_emb_dim_0', 'kin_emb_dim_1', 'kin_emb_dim_2', 'kin_emb_dim_3', 'kin_emb_dim_4', ...]
+	Types of features in processed data (raw dtype, special dtypes):
+		('float', []) : 2560 | ['kin_emb_dim_0', 'kin_emb_dim_1', 'kin_emb_dim_2', 'kin_emb_dim_3', 'kin_emb_dim_4', ...]
+	18.1s = Fit runtime
+	2560 features in original data used to generate 2560 features in processed data.
+	Train Data (Processed) Memory Usage: 322.69 MB (1.3% of available memory)
+Data preprocessing and feature engineering runtime = 24.59s ...
+AutoGluon will gauge predictive performance using evaluation metric: 'roc_auc'
+	This metric expects predicted probabilities rather than predicted class labels, so you'll need to use predict_proba() instead of predict()
+	To change this, specify the eval_metric parameter of Predictor()
+User-specified model hyperparameters to be fit:
+{
+	'LR': [{}],
+	'RF': [{'criterion': 'entropy'}],
+	'GBM': [{}],
+	'XGB': [{}],
+	'NN_TORCH': [{}],
+}
+Fitting 5 L1 models, fit_strategy="sequential" ...
+Fitting model: LightGBM ...
+	Fitting with cpus=24, gpus=0, mem=2.1/24.1 GB
+[1000]	valid_set's binary_logloss: 0.480995
+	0.8527	 = Validation score   (roc_auc)
+	79.8s	 = Training   runtime
+	0.08s	 = Validation runtime
+Fitting model: RandomForest ...
+	Fitting with cpus=48, gpus=0, mem=1.3/23.7 GB
+	0.8554	 = Validation score   (roc_auc)
+	15.47s	 = Training   runtime
+	0.32s	 = Validation runtime
+Fitting model: XGBoost ...
+	Fitting with cpus=24, gpus=0, mem=3.0/23.6 GB
+	0.8478	 = Validation score   (roc_auc)
+	114.43s	 = Training   runtime
+	0.71s	 = Validation runtime
+Fitting model: LinearModel ...
+	Fitting with cpus=48, gpus=0, mem=4.2/21.8 GB
+/workspace/handcraft/.venv/lib/python3.12/site-packages/sklearn/linear_model/_logistic.py:1435: FutureWarning: 'n_jobs' has no effect since 1.8 and will be removed in 1.10. You provided 'n_jobs=48', please leave it unspecified.
+  warnings.warn(msg, category=FutureWarning)
+	0.6609	 = Validation score   (roc_auc)
+	101.38s	 = Training   runtime
+	0.22s	 = Validation runtime
+Fitting model: NeuralNetTorch ...
+	Fitting with cpus=24, gpus=0, mem=1.4/25.9 GB
+	0.867	 = Validation score   (roc_auc)
+	98.19s	 = Training   runtime
+	0.23s	 = Validation runtime
+Fitting model: WeightedEnsemble_L2 ...
+	Fitting 1 model on all data | Fitting with cpus=48, gpus=0, mem=0.0/25.3 GB
+	Ensemble Weights: {'RandomForest': 0.524, 'NeuralNetTorch': 0.381, 'LightGBM': 0.048, 'LinearModel': 0.048}
+	0.8823	 = Validation score   (roc_auc)
+	0.06s	 = Training   runtime
+	0.0s	 = Validation runtime
+AutoGluon training complete, total runtime = 436.12s ... Best model: WeightedEnsemble_L2 | Estimated inference throughput: 4318.6 rows/s (3671 batch size)
+TabularPredictor saved. To load, use: predictor = TabularPredictor.load("/workspace/handcraft/data/11_sagephos_benchmarks/autogluon_models/20261203_124207_950224/final")
+Running sagephos | kin_site | sklearn
+/workspace/handcraft/.venv/lib/python3.12/site-packages/sklearn/linear_model/_logistic.py:599: ConvergenceWarning: lbfgs failed to converge after 1000 iteration(s) (status=1):
+STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT
+
+Increase the number of iterations to improve the convergence (max_iter=1000).
+You might also want to scale the data as shown in:
+    https://scikit-learn.org/stable/modules/preprocessing.html
+Please also refer to the documentation for alternative solver options:
+    https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression
+  n_iter_i = _check_optimize_result(
+/workspace/handcraft/.venv/lib/python3.12/site-packages/sklearn/linear_model/_logistic.py:599: ConvergenceWarning: lbfgs failed to converge after 1000 iteration(s) (status=1):
+STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT
+
+Increase the number of iterations to improve the convergence (max_iter=1000).
+You might also want to scale the data as shown in:
+    https://scikit-learn.org/stable/modules/preprocessing.html
+Please also refer to the documentation for alternative solver options:
+    https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression
+  n_iter_i = _check_optimize_result(
+/workspace/handcraft/.venv/lib/python3.12/site-packages/sklearn/linear_model/_logistic.py:599: ConvergenceWarning: lbfgs failed to converge after 1000 iteration(s) (status=1):
+STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT
+
+Increase the number of iterations to improve the convergence (max_iter=1000).
+You might also want to scale the data as shown in:
+    https://scikit-learn.org/stable/modules/preprocessing.html
+Please also refer to the documentation for alternative solver options:
+    https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression
+  n_iter_i = _check_optimize_result(
+/workspace/handcraft/.venv/lib/python3.12/site-packages/sklearn/linear_model/_logistic.py:599: ConvergenceWarning: lbfgs failed to converge after 1000 iteration(s) (status=1):
+STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT
+
+Increase the number of iterations to improve the convergence (max_iter=1000).
+You might also want to scale the data as shown in:
+    https://scikit-learn.org/stable/modules/preprocessing.html
+Please also refer to the documentation for alternative solver options:
+    https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression
+  n_iter_i = _check_optimize_result(
+/workspace/handcraft/.venv/lib/python3.12/site-packages/sklearn/linear_model/_logistic.py:599: ConvergenceWarning: lbfgs failed to converge after 1000 iteration(s) (status=1):
+STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT
+
+Increase the number of iterations to improve the convergence (max_iter=1000).
+You might also want to scale the data as shown in:
+    https://scikit-learn.org/stable/modules/preprocessing.html
+Please also refer to the documentation for alternative solver options:
+    https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression
+  n_iter_i = _check_optimize_result(
+/workspace/handcraft/.venv/lib/python3.12/site-packages/sklearn/linear_model/_logistic.py:599: ConvergenceWarning: lbfgs failed to converge after 1000 iteration(s) (status=1):
+STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT
+
+Increase the number of iterations to improve the convergence (max_iter=1000).
+You might also want to scale the data as shown in:
+    https://scikit-learn.org/stable/modules/preprocessing.html
+Please also refer to the documentation for alternative solver options:
+    https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression
+  n_iter_i = _check_optimize_result(
+Running sagephos | sub_site | autogluon
+No automl models specified, running default baseline models LR, RF, GBM, XGB, NN_TORCH.
+Verbosity: 2 (Standard Logging)
+=================== System Info ===================
+AutoGluon Version:  1.6.3
+Python Version:     3.12.13
+Operating System:   Linux
+Platform Machine:   x86_64
+Platform Version:   #147-Ubuntu SMP Sat Mar 15 15:53:30 UTC 2025
+CPU Count:          48
+Pytorch Version:    2.10.0+cu128
+CUDA Version:       12.8
+GPU Memory:         GPU 0: 23.53/23.53 GB | GPU 1: 23.53/23.53 GB
+Total GPU Memory:   Free: 47.05 GB, Allocated: 0.00 GB, Total: 47.05 GB
+GPU Count:          2
+Memory Avail:       24.77 GB / 62.61 GB (39.6%)
+Disk Space Avail:   67.80 GB / 786.88 GB (8.6%)
+===================================================
+Presets specified: ['medium_quality']
+Warning: Training may take a very long time because `time_limit` was not specified and `train_data` is large (23497 samples, 240.99 MB).
+	Consider setting `time_limit` to ensure training finishes within an expected duration or experiment with a small portion of `train_data` to identify an ideal `presets` and `hyperparameters` configuration.
+Beginning AutoGluon training ...
+AutoGluon will save models to "/workspace/handcraft/data/11_sagephos_benchmarks/autogluon_models/20261203_131842_979037/fold_0"
+Train Data Rows:    23497
+Train Data Columns: 2560
+Label Column:       target
+Problem Type:       binary
+Preprocessing data...
+Selected class <--> label mapping:  class 1 = 1, class 0 = 0
+Using Feature Generators to preprocess the data ...
+Fitting AutoMLPipelineFeatureGenerator...
+	Available Memory:                    25393.49 MB
+	Train Data (Original)  Memory Usage: 229.46 MB (0.9% of available memory)
+	Inferring data type of each feature based on column values. Set feature_metadata_in to manually specify special dtypes of the features.
+	Stage 1 Generators:
+		Fitting AsTypeFeatureGenerator...
+	Stage 2 Generators:
+		Fitting FillNaFeatureGenerator...
+	Stage 3 Generators:
+		Fitting IdentityFeatureGenerator...
+	Stage 4 Generators:
+		Fitting DropUniqueFeatureGenerator...
+	Stage 5 Generators:
+		Fitting DropDuplicatesFeatureGenerator...
+	Types of features in original data (raw dtype, special dtypes):
+		('float', []) : 2560 | ['sub_emb_dim_0', 'sub_emb_dim_1', 'sub_emb_dim_2', 'sub_emb_dim_3', 'sub_emb_dim_4', ...]
+	Types of features in processed data (raw dtype, special dtypes):
+		('float', []) : 2560 | ['sub_emb_dim_0', 'sub_emb_dim_1', 'sub_emb_dim_2', 'sub_emb_dim_3', 'sub_emb_dim_4', ...]
+	12.4s = Fit runtime
+	2560 features in original data used to generate 2560 features in processed data.
+	Train Data (Processed) Memory Usage: 229.46 MB (0.9% of available memory)
+Data preprocessing and feature engineering runtime = 13.32s ...
+AutoGluon will gauge predictive performance using evaluation metric: 'roc_auc'
+	This metric expects predicted probabilities rather than predicted class labels, so you'll need to use predict_proba() instead of predict()
+	To change this, specify the eval_metric parameter of Predictor()
+Automatically generating train/validation split with holdout_frac=0.1, Train Rows: 21147, Val Rows: 2350
+User-specified model hyperparameters to be fit:
+{
+	'LR': [{}],
+	'RF': [{'criterion': 'entropy'}],
+	'GBM': [{}],
+	'XGB': [{}],
+	'NN_TORCH': [{}],
+}
+Fitting 5 L1 models, fit_strategy="sequential" ...
+Fitting model: LightGBM ...
+	Fitting with cpus=24, gpus=0, mem=1.6/24.6 GB
+	0.6717	 = Validation score   (roc_auc)
+	16.12s	 = Training   runtime
+	0.02s	 = Validation runtime
+Fitting model: RandomForest ...
+	Fitting with cpus=48, gpus=0, mem=0.9/24.4 GB
+	0.6085	 = Validation score   (roc_auc)
+	19.21s	 = Training   runtime
+	0.3s	 = Validation runtime
+Fitting model: XGBoost ...
+	Fitting with cpus=24, gpus=0, mem=2.5/24.6 GB
+	0.6604	 = Validation score   (roc_auc)
+	49.72s	 = Training   runtime
+	0.19s	 = Validation runtime
+Fitting model: LinearModel ...
+	Fitting with cpus=48, gpus=0, mem=3.0/24.5 GB
+/workspace/handcraft/.venv/lib/python3.12/site-packages/sklearn/linear_model/_logistic.py:1435: FutureWarning: 'n_jobs' has no effect since 1.8 and will be removed in 1.10. You provided 'n_jobs=48', please leave it unspecified.
+  warnings.warn(msg, category=FutureWarning)
+	0.659	 = Validation score   (roc_auc)
+	40.8s	 = Training   runtime
+	0.15s	 = Validation runtime
+Fitting model: NeuralNetTorch ...
+	Fitting with cpus=24, gpus=0, mem=1.0/24.5 GB
+	0.6858	 = Validation score   (roc_auc)
+	60.28s	 = Training   runtime
+	0.13s	 = Validation runtime
+Fitting model: WeightedEnsemble_L2 ...
+	Fitting 1 model on all data | Fitting with cpus=48, gpus=0, mem=0.0/24.4 GB
+	Ensemble Weights: {'NeuralNetTorch': 0.467, 'LightGBM': 0.333, 'LinearModel': 0.2}
+	0.693	 = Validation score   (roc_auc)
+	0.04s	 = Training   runtime
+	0.0s	 = Validation runtime
+AutoGluon training complete, total runtime = 201.5s ... Best model: WeightedEnsemble_L2 | Estimated inference throughput: 8134.5 rows/s (2350 batch size)
+TabularPredictor saved. To load, use: predictor = TabularPredictor.load("/workspace/handcraft/data/11_sagephos_benchmarks/autogluon_models/20261203_131842_979037/fold_0")
+Verbosity: 2 (Standard Logging)
+=================== System Info ===================
+AutoGluon Version:  1.6.3
+Python Version:     3.12.13
+Operating System:   Linux
+Platform Machine:   x86_64
+Platform Version:   #147-Ubuntu SMP Sat Mar 15 15:53:30 UTC 2025
+CPU Count:          48
+Pytorch Version:    2.10.0+cu128
+CUDA Version:       12.8
+GPU Memory:         GPU 0: 23.53/23.53 GB | GPU 1: 23.53/23.53 GB
+Total GPU Memory:   Free: 47.05 GB, Allocated: 0.00 GB, Total: 47.05 GB
+GPU Count:          2
+Memory Avail:       24.69 GB / 62.61 GB (39.4%)
+Disk Space Avail:   67.43 GB / 786.88 GB (8.6%)
+===================================================
+Presets specified: ['medium_quality']
+Warning: Training may take a very long time because `time_limit` was not specified and `train_data` is large (23497 samples, 240.99 MB).
+	Consider setting `time_limit` to ensure training finishes within an expected duration or experiment with a small portion of `train_data` to identify an ideal `presets` and `hyperparameters` configuration.
+Beginning AutoGluon training ...
+AutoGluon will save models to "/workspace/handcraft/data/11_sagephos_benchmarks/autogluon_models/20261203_131842_979037/fold_1"
+Train Data Rows:    23497
+Train Data Columns: 2560
+Label Column:       target
+Problem Type:       binary
+Preprocessing data...
+Selected class <--> label mapping:  class 1 = 1, class 0 = 0
+Using Feature Generators to preprocess the data ...
+Fitting AutoMLPipelineFeatureGenerator...
+	Available Memory:                    25274.08 MB
+	Train Data (Original)  Memory Usage: 229.46 MB (0.9% of available memory)
+	Inferring data type of each feature based on column values. Set feature_metadata_in to manually specify special dtypes of the features.
+	Stage 1 Generators:
+		Fitting AsTypeFeatureGenerator...
+	Stage 2 Generators:
+		Fitting FillNaFeatureGenerator...
+	Stage 3 Generators:
+		Fitting IdentityFeatureGenerator...
+	Stage 4 Generators:
+		Fitting DropUniqueFeatureGenerator...
+	Stage 5 Generators:
+		Fitting DropDuplicatesFeatureGenerator...
+	Types of features in original data (raw dtype, special dtypes):
+		('float', []) : 2560 | ['sub_emb_dim_0', 'sub_emb_dim_1', 'sub_emb_dim_2', 'sub_emb_dim_3', 'sub_emb_dim_4', ...]
+	Types of features in processed data (raw dtype, special dtypes):
+		('float', []) : 2560 | ['sub_emb_dim_0', 'sub_emb_dim_1', 'sub_emb_dim_2', 'sub_emb_dim_3', 'sub_emb_dim_4', ...]
+	14.3s = Fit runtime
+	2560 features in original data used to generate 2560 features in processed data.
+	Train Data (Processed) Memory Usage: 229.46 MB (0.9% of available memory)
+Data preprocessing and feature engineering runtime = 15.19s ...
+AutoGluon will gauge predictive performance using evaluation metric: 'roc_auc'
+	This metric expects predicted probabilities rather than predicted class labels, so you'll need to use predict_proba() instead of predict()
+	To change this, specify the eval_metric parameter of Predictor()
+Automatically generating train/validation split with holdout_frac=0.1, Train Rows: 21147, Val Rows: 2350
+User-specified model hyperparameters to be fit:
+{
+	'LR': [{}],
+	'RF': [{'criterion': 'entropy'}],
+	'GBM': [{}],
+	'XGB': [{}],
+	'NN_TORCH': [{}],
+}
+Fitting 5 L1 models, fit_strategy="sequential" ...
+Fitting model: LightGBM ...
+	Fitting with cpus=24, gpus=0, mem=1.6/24.3 GB
+	0.6687	 = Validation score   (roc_auc)
+	16.17s	 = Training   runtime
+	0.01s	 = Validation runtime
+Fitting model: RandomForest ...
+	Fitting with cpus=48, gpus=0, mem=0.9/24.5 GB
+	0.5981	 = Validation score   (roc_auc)
+	18.84s	 = Training   runtime
+	0.27s	 = Validation runtime
+Fitting model: XGBoost ...
+	Fitting with cpus=24, gpus=0, mem=2.5/24.5 GB
+	0.6536	 = Validation score   (roc_auc)
+	45.48s	 = Training   runtime
+	0.19s	 = Validation runtime
+Fitting model: LinearModel ...
+	Fitting with cpus=48, gpus=0, mem=3.0/24.3 GB
+/workspace/handcraft/.venv/lib/python3.12/site-packages/sklearn/linear_model/_logistic.py:1435: FutureWarning: 'n_jobs' has no effect since 1.8 and will be removed in 1.10. You provided 'n_jobs=48', please leave it unspecified.
+  warnings.warn(msg, category=FutureWarning)
+	0.6627	 = Validation score   (roc_auc)
+	47.95s	 = Training   runtime
+	0.14s	 = Validation runtime
+Fitting model: NeuralNetTorch ...
+	Fitting with cpus=24, gpus=0, mem=1.0/24.3 GB
+	0.6812	 = Validation score   (roc_auc)
+	44.92s	 = Training   runtime
+	0.14s	 = Validation runtime
+Fitting model: WeightedEnsemble_L2 ...
+	Fitting 1 model on all data | Fitting with cpus=48, gpus=0, mem=0.0/24.3 GB
+	Ensemble Weights: {'NeuralNetTorch': 0.542, 'LinearModel': 0.25, 'LightGBM': 0.208}
+	0.688	 = Validation score   (roc_auc)
+	0.04s	 = Training   runtime
+	0.0s	 = Validation runtime
+AutoGluon training complete, total runtime = 190.75s ... Best model: WeightedEnsemble_L2 | Estimated inference throughput: 8210.2 rows/s (2350 batch size)
+TabularPredictor saved. To load, use: predictor = TabularPredictor.load("/workspace/handcraft/data/11_sagephos_benchmarks/autogluon_models/20261203_131842_979037/fold_1")
+Verbosity: 2 (Standard Logging)
+=================== System Info ===================
+AutoGluon Version:  1.6.3
+Python Version:     3.12.13
+Operating System:   Linux
+Platform Machine:   x86_64
+Platform Version:   #147-Ubuntu SMP Sat Mar 15 15:53:30 UTC 2025
+CPU Count:          48
+Pytorch Version:    2.10.0+cu128
+CUDA Version:       12.8
+GPU Memory:         GPU 0: 23.53/23.53 GB | GPU 1: 23.53/23.53 GB
+Total GPU Memory:   Free: 47.05 GB, Allocated: 0.00 GB, Total: 47.05 GB
+GPU Count:          2
+Memory Avail:       24.58 GB / 62.61 GB (39.3%)
+Disk Space Avail:   67.07 GB / 786.88 GB (8.5%)
+===================================================
+Presets specified: ['medium_quality']
+Warning: Training may take a very long time because `time_limit` was not specified and `train_data` is large (23498 samples, 241.0 MB).
+	Consider setting `time_limit` to ensure training finishes within an expected duration or experiment with a small portion of `train_data` to identify an ideal `presets` and `hyperparameters` configuration.
+Beginning AutoGluon training ...
+AutoGluon will save models to "/workspace/handcraft/data/11_sagephos_benchmarks/autogluon_models/20261203_131842_979037/fold_2"
+Train Data Rows:    23498
+Train Data Columns: 2560
+Label Column:       target
+Problem Type:       binary
+Preprocessing data...
+Selected class <--> label mapping:  class 1 = 1, class 0 = 0
+Using Feature Generators to preprocess the data ...
+Fitting AutoMLPipelineFeatureGenerator...
+	Available Memory:                    25317.20 MB
+	Train Data (Original)  Memory Usage: 229.47 MB (0.9% of available memory)
+	Inferring data type of each feature based on column values. Set feature_metadata_in to manually specify special dtypes of the features.
+	Stage 1 Generators:
+		Fitting AsTypeFeatureGenerator...
+	Stage 2 Generators:
+		Fitting FillNaFeatureGenerator...
+	Stage 3 Generators:
+		Fitting IdentityFeatureGenerator...
+	Stage 4 Generators:
+		Fitting DropUniqueFeatureGenerator...
+	Stage 5 Generators:
+		Fitting DropDuplicatesFeatureGenerator...
+	Types of features in original data (raw dtype, special dtypes):
+		('float', []) : 2560 | ['sub_emb_dim_0', 'sub_emb_dim_1', 'sub_emb_dim_2', 'sub_emb_dim_3', 'sub_emb_dim_4', ...]
+	Types of features in processed data (raw dtype, special dtypes):
+		('float', []) : 2560 | ['sub_emb_dim_0', 'sub_emb_dim_1', 'sub_emb_dim_2', 'sub_emb_dim_3', 'sub_emb_dim_4', ...]
+	16.8s = Fit runtime
+	2560 features in original data used to generate 2560 features in processed data.
+	Train Data (Processed) Memory Usage: 229.47 MB (0.9% of available memory)
+Data preprocessing and feature engineering runtime = 20.26s ...
+AutoGluon will gauge predictive performance using evaluation metric: 'roc_auc'
+	This metric expects predicted probabilities rather than predicted class labels, so you'll need to use predict_proba() instead of predict()
+	To change this, specify the eval_metric parameter of Predictor()
+Automatically generating train/validation split with holdout_frac=0.1, Train Rows: 21148, Val Rows: 2350
+User-specified model hyperparameters to be fit:
+{
+	'LR': [{}],
+	'RF': [{'criterion': 'entropy'}],
+	'GBM': [{}],
+	'XGB': [{}],
+	'NN_TORCH': [{}],
+}
+Fitting 5 L1 models, fit_strategy="sequential" ...
+Fitting model: LightGBM ...
+	Fitting with cpus=24, gpus=0, mem=1.6/23.9 GB
+	0.6391	 = Validation score   (roc_auc)
+	13.32s	 = Training   runtime
+	0.01s	 = Validation runtime
+Fitting model: RandomForest ...
+	Fitting with cpus=48, gpus=0, mem=0.9/23.8 GB
+	0.5949	 = Validation score   (roc_auc)
+	18.36s	 = Training   runtime
+	0.32s	 = Validation runtime
+Fitting model: XGBoost ...
+	Fitting with cpus=24, gpus=0, mem=2.5/23.8 GB
+	0.6361	 = Validation score   (roc_auc)
+	42.38s	 = Training   runtime
+	0.19s	 = Validation runtime
+Fitting model: LinearModel ...
+	Fitting with cpus=48, gpus=0, mem=3.0/23.4 GB
+/workspace/handcraft/.venv/lib/python3.12/site-packages/sklearn/linear_model/_logistic.py:1435: FutureWarning: 'n_jobs' has no effect since 1.8 and will be removed in 1.10. You provided 'n_jobs=48', please leave it unspecified.
+  warnings.warn(msg, category=FutureWarning)
+	0.6207	 = Validation score   (roc_auc)
+	45.03s	 = Training   runtime
+	0.18s	 = Validation runtime
+Fitting model: NeuralNetTorch ...
+	Fitting with cpus=24, gpus=0, mem=1.0/30.5 GB
+	0.6561	 = Validation score   (roc_auc)
+	57.51s	 = Training   runtime
+	0.15s	 = Validation runtime
+Fitting model: WeightedEnsemble_L2 ...
+	Fitting 1 model on all data | Fitting with cpus=48, gpus=0, mem=0.0/30.4 GB
+	Ensemble Weights: {'NeuralNetTorch': 0.542, 'LightGBM': 0.25, 'XGBoost': 0.125, 'LinearModel': 0.083}
+	0.6577	 = Validation score   (roc_auc)
+	0.05s	 = Training   runtime
+	0.0s	 = Validation runtime
+AutoGluon training complete, total runtime = 198.57s ... Best model: WeightedEnsemble_L2 | Estimated inference throughput: 4455.1 rows/s (2350 batch size)
+TabularPredictor saved. To load, use: predictor = TabularPredictor.load("/workspace/handcraft/data/11_sagephos_benchmarks/autogluon_models/20261203_131842_979037/fold_2")
+Verbosity: 2 (Standard Logging)
+=================== System Info ===================
+AutoGluon Version:  1.6.3
+Python Version:     3.12.13
+Operating System:   Linux
+Platform Machine:   x86_64
+Platform Version:   #147-Ubuntu SMP Sat Mar 15 15:53:30 UTC 2025
+CPU Count:          48
+Pytorch Version:    2.10.0+cu128
+CUDA Version:       12.8
+GPU Memory:         GPU 0: 23.53/23.53 GB | GPU 1: 23.53/23.53 GB
+Total GPU Memory:   Free: 47.05 GB, Allocated: 0.00 GB, Total: 47.05 GB
+GPU Count:          2
+Memory Avail:       30.58 GB / 62.61 GB (48.8%)
+Disk Space Avail:   66.71 GB / 786.88 GB (8.5%)
+===================================================
+Presets specified: ['medium_quality']
+Warning: Training may take a very long time because `time_limit` was not specified and `train_data` is large (23498 samples, 241.0 MB).
+	Consider setting `time_limit` to ensure training finishes within an expected duration or experiment with a small portion of `train_data` to identify an ideal `presets` and `hyperparameters` configuration.
+Beginning AutoGluon training ...
+AutoGluon will save models to "/workspace/handcraft/data/11_sagephos_benchmarks/autogluon_models/20261203_131842_979037/fold_3"
+Train Data Rows:    23498
+Train Data Columns: 2560
+Label Column:       target
+Problem Type:       binary
+Preprocessing data...
+Selected class <--> label mapping:  class 1 = 1, class 0 = 0
+Using Feature Generators to preprocess the data ...
+Fitting AutoMLPipelineFeatureGenerator...
+	Available Memory:                    31550.32 MB
+	Train Data (Original)  Memory Usage: 229.47 MB (0.7% of available memory)
+	Inferring data type of each feature based on column values. Set feature_metadata_in to manually specify special dtypes of the features.
+	Stage 1 Generators:
+		Fitting AsTypeFeatureGenerator...
+	Stage 2 Generators:
+		Fitting FillNaFeatureGenerator...
+	Stage 3 Generators:
+		Fitting IdentityFeatureGenerator...
+	Stage 4 Generators:
+		Fitting DropUniqueFeatureGenerator...
+	Stage 5 Generators:
+		Fitting DropDuplicatesFeatureGenerator...
+	Types of features in original data (raw dtype, special dtypes):
+		('float', []) : 2560 | ['sub_emb_dim_0', 'sub_emb_dim_1', 'sub_emb_dim_2', 'sub_emb_dim_3', 'sub_emb_dim_4', ...]
+	Types of features in processed data (raw dtype, special dtypes):
+		('float', []) : 2560 | ['sub_emb_dim_0', 'sub_emb_dim_1', 'sub_emb_dim_2', 'sub_emb_dim_3', 'sub_emb_dim_4', ...]
+	15.4s = Fit runtime
+	2560 features in original data used to generate 2560 features in processed data.
+	Train Data (Processed) Memory Usage: 229.47 MB (0.7% of available memory)
+Data preprocessing and feature engineering runtime = 15.69s ...
+AutoGluon will gauge predictive performance using evaluation metric: 'roc_auc'
+	This metric expects predicted probabilities rather than predicted class labels, so you'll need to use predict_proba() instead of predict()
+	To change this, specify the eval_metric parameter of Predictor()
+Automatically generating train/validation split with holdout_frac=0.1, Train Rows: 21148, Val Rows: 2350
+User-specified model hyperparameters to be fit:
+{
+	'LR': [{}],
+	'RF': [{'criterion': 'entropy'}],
+	'GBM': [{}],
+	'XGB': [{}],
+	'NN_TORCH': [{}],
+}
+Fitting 5 L1 models, fit_strategy="sequential" ...
+Fitting model: LightGBM ...
+	Fitting with cpus=24, gpus=0, mem=1.6/30.5 GB
+	0.6693	 = Validation score   (roc_auc)
+	15.78s	 = Training   runtime
+	0.01s	 = Validation runtime
+Fitting model: RandomForest ...
+	Fitting with cpus=48, gpus=0, mem=0.9/30.5 GB
+	0.5951	 = Validation score   (roc_auc)
+	19.05s	 = Training   runtime
+	0.32s	 = Validation runtime
+Fitting model: XGBoost ...
+	Fitting with cpus=24, gpus=0, mem=2.5/30.3 GB
+	0.6564	 = Validation score   (roc_auc)
+	49.3s	 = Training   runtime
+	0.18s	 = Validation runtime
+Fitting model: LinearModel ...
+	Fitting with cpus=48, gpus=0, mem=3.0/29.6 GB
+/workspace/handcraft/.venv/lib/python3.12/site-packages/sklearn/linear_model/_logistic.py:1435: FutureWarning: 'n_jobs' has no effect since 1.8 and will be removed in 1.10. You provided 'n_jobs=48', please leave it unspecified.
+  warnings.warn(msg, category=FutureWarning)
+	0.6456	 = Validation score   (roc_auc)
+	53.37s	 = Training   runtime
+	0.15s	 = Validation runtime
+Fitting model: NeuralNetTorch ...
+	Fitting with cpus=24, gpus=0, mem=1.0/29.7 GB
+	0.6783	 = Validation score   (roc_auc)
+	51.15s	 = Training   runtime
+	0.14s	 = Validation runtime
+Fitting model: WeightedEnsemble_L2 ...
+	Fitting 1 model on all data | Fitting with cpus=48, gpus=0, mem=0.0/29.5 GB
+	Ensemble Weights: {'NeuralNetTorch': 0.478, 'LightGBM': 0.391, 'LinearModel': 0.13}
+	0.6871	 = Validation score   (roc_auc)
+	0.04s	 = Training   runtime
+	0.0s	 = Validation runtime
+AutoGluon training complete, total runtime = 205.74s ... Best model: WeightedEnsemble_L2 | Estimated inference throughput: 8125.3 rows/s (2350 batch size)
+TabularPredictor saved. To load, use: predictor = TabularPredictor.load("/workspace/handcraft/data/11_sagephos_benchmarks/autogluon_models/20261203_131842_979037/fold_3")
+Verbosity: 2 (Standard Logging)
+=================== System Info ===================
+AutoGluon Version:  1.6.3
+Python Version:     3.12.13
+Operating System:   Linux
+Platform Machine:   x86_64
+Platform Version:   #147-Ubuntu SMP Sat Mar 15 15:53:30 UTC 2025
+CPU Count:          48
+Pytorch Version:    2.10.0+cu128
+CUDA Version:       12.8
+GPU Memory:         GPU 0: 23.53/23.53 GB | GPU 1: 23.53/23.53 GB
+Total GPU Memory:   Free: 47.05 GB, Allocated: 0.00 GB, Total: 47.05 GB
+GPU Count:          2
+Memory Avail:       29.69 GB / 62.61 GB (47.4%)
+Disk Space Avail:   66.34 GB / 786.88 GB (8.4%)
+===================================================
+Presets specified: ['medium_quality']
+Warning: Training may take a very long time because `time_limit` was not specified and `train_data` is large (23498 samples, 241.0 MB).
+	Consider setting `time_limit` to ensure training finishes within an expected duration or experiment with a small portion of `train_data` to identify an ideal `presets` and `hyperparameters` configuration.
+Beginning AutoGluon training ...
+AutoGluon will save models to "/workspace/handcraft/data/11_sagephos_benchmarks/autogluon_models/20261203_131842_979037/fold_4"
+Train Data Rows:    23498
+Train Data Columns: 2560
+Label Column:       target
+Problem Type:       binary
+Preprocessing data...
+Selected class <--> label mapping:  class 1 = 1, class 0 = 0
+Using Feature Generators to preprocess the data ...
+Fitting AutoMLPipelineFeatureGenerator...
+	Available Memory:                    30523.65 MB
+	Train Data (Original)  Memory Usage: 229.47 MB (0.8% of available memory)
+	Inferring data type of each feature based on column values. Set feature_metadata_in to manually specify special dtypes of the features.
+	Stage 1 Generators:
+		Fitting AsTypeFeatureGenerator...
+	Stage 2 Generators:
+		Fitting FillNaFeatureGenerator...
+	Stage 3 Generators:
+		Fitting IdentityFeatureGenerator...
+	Stage 4 Generators:
+		Fitting DropUniqueFeatureGenerator...
+	Stage 5 Generators:
+		Fitting DropDuplicatesFeatureGenerator...
+	Types of features in original data (raw dtype, special dtypes):
+		('float', []) : 2560 | ['sub_emb_dim_0', 'sub_emb_dim_1', 'sub_emb_dim_2', 'sub_emb_dim_3', 'sub_emb_dim_4', ...]
+	Types of features in processed data (raw dtype, special dtypes):
+		('float', []) : 2560 | ['sub_emb_dim_0', 'sub_emb_dim_1', 'sub_emb_dim_2', 'sub_emb_dim_3', 'sub_emb_dim_4', ...]
+	16.9s = Fit runtime
+	2560 features in original data used to generate 2560 features in processed data.
+	Train Data (Processed) Memory Usage: 229.47 MB (0.8% of available memory)
+Data preprocessing and feature engineering runtime = 18.0s ...
+AutoGluon will gauge predictive performance using evaluation metric: 'roc_auc'
+	This metric expects predicted probabilities rather than predicted class labels, so you'll need to use predict_proba() instead of predict()
+	To change this, specify the eval_metric parameter of Predictor()
+Automatically generating train/validation split with holdout_frac=0.1, Train Rows: 21148, Val Rows: 2350
+User-specified model hyperparameters to be fit:
+{
+	'LR': [{}],
+	'RF': [{'criterion': 'entropy'}],
+	'GBM': [{}],
+	'XGB': [{}],
+	'NN_TORCH': [{}],
+}
+Fitting 5 L1 models, fit_strategy="sequential" ...
+Fitting model: LightGBM ...
+	Fitting with cpus=24, gpus=0, mem=1.6/28.8 GB
+	0.6677	 = Validation score   (roc_auc)
+	17.08s	 = Training   runtime
+	0.02s	 = Validation runtime
+Fitting model: RandomForest ...
+	Fitting with cpus=48, gpus=0, mem=0.9/27.3 GB
+	0.6114	 = Validation score   (roc_auc)
+	19.76s	 = Training   runtime
+	0.36s	 = Validation runtime
+Fitting model: XGBoost ...
+	Fitting with cpus=24, gpus=0, mem=2.5/26.1 GB
+	0.6542	 = Validation score   (roc_auc)
+	56.76s	 = Training   runtime
+	0.23s	 = Validation runtime
+Fitting model: LinearModel ...
+	Fitting with cpus=48, gpus=0, mem=3.0/25.6 GB
+/workspace/handcraft/.venv/lib/python3.12/site-packages/sklearn/linear_model/_logistic.py:1435: FutureWarning: 'n_jobs' has no effect since 1.8 and will be removed in 1.10. You provided 'n_jobs=48', please leave it unspecified.
+  warnings.warn(msg, category=FutureWarning)
+	0.6466	 = Validation score   (roc_auc)
+	41.02s	 = Training   runtime
+	0.15s	 = Validation runtime
+Fitting model: NeuralNetTorch ...
+	Fitting with cpus=24, gpus=0, mem=1.0/26.3 GB
+	0.6702	 = Validation score   (roc_auc)
+	48.61s	 = Training   runtime
+	0.14s	 = Validation runtime
+Fitting model: WeightedEnsemble_L2 ...
+	Fitting 1 model on all data | Fitting with cpus=48, gpus=0, mem=0.0/26.4 GB
+	Ensemble Weights: {'LightGBM': 0.524, 'NeuralNetTorch': 0.381, 'LinearModel': 0.095}
+	0.6806	 = Validation score   (roc_auc)
+	0.05s	 = Training   runtime
+	0.0s	 = Validation runtime
+AutoGluon training complete, total runtime = 203.98s ... Best model: WeightedEnsemble_L2 | Estimated inference throughput: 7729.0 rows/s (2350 batch size)
+TabularPredictor saved. To load, use: predictor = TabularPredictor.load("/workspace/handcraft/data/11_sagephos_benchmarks/autogluon_models/20261203_131842_979037/fold_4")
+Verbosity: 2 (Standard Logging)
+=================== System Info ===================
+AutoGluon Version:  1.6.3
+Python Version:     3.12.13
+Operating System:   Linux
+Platform Machine:   x86_64
+Platform Version:   #147-Ubuntu SMP Sat Mar 15 15:53:30 UTC 2025
+CPU Count:          48
+Pytorch Version:    2.10.0+cu128
+CUDA Version:       12.8
+GPU Memory:         GPU 0: 23.53/23.53 GB | GPU 1: 23.53/23.53 GB
+Total GPU Memory:   Free: 47.05 GB, Allocated: 0.00 GB, Total: 47.05 GB
+GPU Count:          2
+Memory Avail:       26.28 GB / 62.61 GB (42.0%)
+Disk Space Avail:   65.98 GB / 786.88 GB (8.4%)
+===================================================
+Presets specified: ['medium_quality']
+Warning: Training may take a very long time because `time_limit` was not specified and `train_data` is large (29372 samples, 301.24 MB).
+	Consider setting `time_limit` to ensure training finishes within an expected duration or experiment with a small portion of `train_data` to identify an ideal `presets` and `hyperparameters` configuration.
+Beginning AutoGluon training ...
+AutoGluon will save models to "/workspace/handcraft/data/11_sagephos_benchmarks/autogluon_models/20261203_131842_979037/final"
+Train Data Rows:    29372
+Train Data Columns: 2560
+Tuning Data Rows:    3671
+Tuning Data Columns: 2560
+Label Column:       target
+Problem Type:       binary
+Preprocessing data...
+Selected class <--> label mapping:  class 1 = 1, class 0 = 0
+Using Feature Generators to preprocess the data ...
+Fitting AutoMLPipelineFeatureGenerator...
+	Available Memory:                    26604.77 MB
+	Train Data (Original)  Memory Usage: 322.69 MB (1.2% of available memory)
+	Inferring data type of each feature based on column values. Set feature_metadata_in to manually specify special dtypes of the features.
+	Stage 1 Generators:
+		Fitting AsTypeFeatureGenerator...
+	Stage 2 Generators:
+		Fitting FillNaFeatureGenerator...
+	Stage 3 Generators:
+		Fitting IdentityFeatureGenerator...
+	Stage 4 Generators:
+		Fitting DropUniqueFeatureGenerator...
+	Stage 5 Generators:
+		Fitting DropDuplicatesFeatureGenerator...
+	Types of features in original data (raw dtype, special dtypes):
+		('float', []) : 2560 | ['sub_emb_dim_0', 'sub_emb_dim_1', 'sub_emb_dim_2', 'sub_emb_dim_3', 'sub_emb_dim_4', ...]
+	Types of features in processed data (raw dtype, special dtypes):
+		('float', []) : 2560 | ['sub_emb_dim_0', 'sub_emb_dim_1', 'sub_emb_dim_2', 'sub_emb_dim_3', 'sub_emb_dim_4', ...]
+	17.9s = Fit runtime
+	2560 features in original data used to generate 2560 features in processed data.
+	Train Data (Processed) Memory Usage: 322.69 MB (1.2% of available memory)
+Data preprocessing and feature engineering runtime = 24.39s ...
+AutoGluon will gauge predictive performance using evaluation metric: 'roc_auc'
+	This metric expects predicted probabilities rather than predicted class labels, so you'll need to use predict_proba() instead of predict()
+	To change this, specify the eval_metric parameter of Predictor()
+User-specified model hyperparameters to be fit:
+{
+	'LR': [{}],
+	'RF': [{'criterion': 'entropy'}],
+	'GBM': [{}],
+	'XGB': [{}],
+	'NN_TORCH': [{}],
+}
+Fitting 5 L1 models, fit_strategy="sequential" ...
+Fitting model: LightGBM ...
+	Fitting with cpus=24, gpus=0, mem=2.1/26.1 GB
+	0.6741	 = Validation score   (roc_auc)
+	20.58s	 = Training   runtime
+	0.05s	 = Validation runtime
+Fitting model: RandomForest ...
+	Fitting with cpus=48, gpus=0, mem=1.3/26.1 GB
+	0.6114	 = Validation score   (roc_auc)
+	28.3s	 = Training   runtime
+	0.31s	 = Validation runtime
+Fitting model: XGBoost ...
+	Fitting with cpus=24, gpus=0, mem=3.0/26.0 GB
+	0.6681	 = Validation score   (roc_auc)
+	54.87s	 = Training   runtime
+	0.51s	 = Validation runtime
+Fitting model: LinearModel ...
+	Fitting with cpus=48, gpus=0, mem=4.2/25.6 GB
+/workspace/handcraft/.venv/lib/python3.12/site-packages/sklearn/linear_model/_logistic.py:1435: FutureWarning: 'n_jobs' has no effect since 1.8 and will be removed in 1.10. You provided 'n_jobs=48', please leave it unspecified.
+  warnings.warn(msg, category=FutureWarning)
+	0.6761	 = Validation score   (roc_auc)
+	54.2s	 = Training   runtime
+	0.19s	 = Validation runtime
+Fitting model: NeuralNetTorch ...
+	Fitting with cpus=24, gpus=0, mem=1.4/25.5 GB
+	0.6938	 = Validation score   (roc_auc)
+	81.24s	 = Training   runtime
+	0.25s	 = Validation runtime
+Fitting model: WeightedEnsemble_L2 ...
+	Fitting 1 model on all data | Fitting with cpus=48, gpus=0, mem=0.0/25.7 GB
+	Ensemble Weights: {'NeuralNetTorch': 0.6, 'LinearModel': 0.25, 'XGBoost': 0.1, 'LightGBM': 0.05}
+	0.701	 = Validation score   (roc_auc)
+	0.06s	 = Training   runtime
+	0.0s	 = Validation runtime
+AutoGluon training complete, total runtime = 265.56s ... Best model: WeightedEnsemble_L2 | Estimated inference throughput: 3662.5 rows/s (3671 batch size)
+TabularPredictor saved. To load, use: predictor = TabularPredictor.load("/workspace/handcraft/data/11_sagephos_benchmarks/autogluon_models/20261203_131842_979037/final")
+Running sagephos | sub_site | sklearn

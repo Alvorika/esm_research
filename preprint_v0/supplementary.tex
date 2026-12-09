@@ -1,0 +1,64 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\linespread{1.15}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\frenchspacing
+
+\renewcommand{\thefigure}{S\arabic{figure}}
+
+\captionsetup{font=small,labelfont=bf,labelsep=period,singlelinecheck=false}
+\captionsetup[figure]{name=Fig.,skip=6pt}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries Supplementary Information}\\[6pt]
+{\large\bfseries Performance Attribution in pLM-Based\\[2pt] Biological Relation Prediction}\\[6pt]
+{\normalsize Kehan Zhu, Wenbo Zhao, Yuxuan Zhang, and Zanxian Xia}
+\end{center}
+
+\vspace{0.5em}
+
+\section*{Supplementary Methods}
+
+{\sloppy
+The Python environment can be reproduced using \texttt{uv sync -{}-locked} with the provided \texttt{pyproject.toml} and \texttt{uv.lock} files. As this project is still under active development, users should check the dependency requirements before running experiments from newer versions of the repository.\par}
+
+For implementation details, data preparation, experimental configurations, and reproduction instructions, please refer to the accompanying repository.
+
+\section*{Supplementary Figures}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{supplementary/figs1.pdf}
+\caption{Cold-start evaluation. (a) MetaESI: warm pair-stratified CV and E3-/SUB-grouped CV on the training partition (five-fold mean $\pm$ sample SD; no cold holdout). (b) DeepGNHV: filtered VF1 C1Virus and C2Virus holdout tests using the same AutoGluon concat model. There was no internal SAGEPhos cold-start run. Published results are tabulated in Table S3 rather than plotted.}
+\label{fig:s1}
+\end{figure}
+
+\clearpage
+
+\section*{Supplementary Tables}
+
+The supplementary tables are provided as separate CSV files and are referenced here rather than reproduced in full.
+
+\begin{description}[leftmargin=0pt,labelindent=0pt,labelsep=0.5em,itemsep=0.3em,topsep=0.3em]
+\item[Table S1.] Figure performance. \texttt{supplementary/figure\_performance\_data.csv}
+\item[Table S2.] Training CV. \texttt{supplementary/train\_cv\_mean\_sd.csv}
+\item[Table S3.] Original Paper. \texttt{supplementary/original\_baseline\_metrics.csv}
+\end{description}
+
+\end{document}
