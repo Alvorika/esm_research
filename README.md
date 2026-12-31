@@ -72,6 +72,8 @@ See `notebook/10_3_datasets.ipynb` for data preparation and embedding generation
 
 Notebooks 01-03 are used for preprocessing MetaESI dataset, notebook 10 is used for preprocessing DeepGNHV and SAGEPhos datasets. 
 
+**NOTE**: In 09_all.ipynb, MetaESI fold assignments are generated on the entire dataset before filtering to the training partition, whereas the Methods section describes fold generation on the training split. Will align this in the next revision.
+
 Before running the preprocessing notebooks, create the directories data/esm_embeddings/ and data/sagephos/emb/ for storing the generated embeddings.
 
 For DeepGNHV, rename the extracted AlphaFold DB files from `AF-<protein_id>-model_v6.pdb` to `<protein_id>.pdb` before running data preparation.
